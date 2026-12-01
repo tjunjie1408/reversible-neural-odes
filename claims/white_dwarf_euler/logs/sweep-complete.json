@@ -1,0 +1,12 @@
+{
+  "run_id": "white-dwarf-sweep-v1",
+  "orchestrator_call_id": "fc-01M8RGSQZGDZDW1723EA9FYJRP",
+  "pilot_s": 421.197143712,
+  "pilot_remote_wall_s": 862.599858804,
+  "pair_durations_s": {
+    "0": 408.352703721,
+    "1": 409.18943691800007,
+    "2": 408.30450354999994
+  },
+  "projected_cost_usd": 1.6161187578790395
+}

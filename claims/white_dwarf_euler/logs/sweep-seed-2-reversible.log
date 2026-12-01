@@ -1,0 +1,14 @@
+{"event": "fit_start", "seed": 2, "method": "reversible", "stored_states": 2, "recursive_checkpoints": null, "device": "NVIDIA L4", "backend": "gpu", "dtype": "float64", "dt": 0.005, "horizon": 5, "coupling": 0.999, "versions": {"jax": "0.4.38", "jaxlib": "0.4.38", "diffrax": "0.6.2", "equinox": "0.11.11", "optax": "0.2.4"}}
+{"event": "warmup_complete", "seed": 2, "method": "reversible", "first_update_s": 1.7414129389999289, "loss": 0.8860484497620844}
+{"event": "timed_step", "seed": 2, "method": "reversible", "step": 0, "loss": 0.5058584560006307, "elapsed_s": 0.09266015200000766}
+{"event": "timed_step", "seed": 2, "method": "reversible", "step": 100, "loss": 0.0019271643125870932, "elapsed_s": 9.348662515999877}
+{"event": "timed_step", "seed": 2, "method": "reversible", "step": 200, "loss": 0.0013361676700053041, "elapsed_s": 18.76081305899993}
+{"event": "timed_step", "seed": 2, "method": "reversible", "step": 300, "loss": 0.0008687072687004706, "elapsed_s": 28.129412168999806}
+{"event": "timed_step", "seed": 2, "method": "reversible", "step": 400, "loss": 0.0005429914581821138, "elapsed_s": 37.41462143099989}
+{"event": "timed_step", "seed": 2, "method": "reversible", "step": 500, "loss": 0.00033680269785219674, "elapsed_s": 46.666076431999954}
+{"event": "timed_step", "seed": 2, "method": "reversible", "step": 600, "loss": 0.00021671636788762397, "elapsed_s": 55.84290903299984}
+{"event": "timed_step", "seed": 2, "method": "reversible", "step": 700, "loss": 0.00015010224400789166, "elapsed_s": 65.43343691199993}
+{"event": "timed_step", "seed": 2, "method": "reversible", "step": 800, "loss": 0.00011249142997992468, "elapsed_s": 74.747312491}
+{"event": "timed_step", "seed": 2, "method": "reversible", "step": 900, "loss": 8.910206422715403e-05, "elapsed_s": 84.01184238199994}
+{"event": "timed_step", "seed": 2, "method": "reversible", "step": 999, "loss": 7.263540544256586e-05, "elapsed_s": 93.24659888999986}
+{"event": "fit_complete", "seed": 2, "method": "reversible", "stored_states": 2, "recursive_checkpoints": null, "peak_process_rss_bytes": 1132134400, "jax_allocator_peak_bytes": 108032, "first_update_s": 1.7414129389999289, "timed_training_s": 93.24764410900002, "timed_updates": 1000, "best_loss": 7.263540544256586e-05, "last_timed_pre_update_loss": 7.263540544256586e-05, "final_loss": 7.249006039145021e-05}

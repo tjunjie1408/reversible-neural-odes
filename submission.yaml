@@ -8,24 +8,32 @@ env:
   kind: pip
   base_image: python:3.12-bookworm@sha256:5f0cc9bc924d72614831d2b1575de5d7c4114609a0d42ca60dfc2f0abca10dd6
 compute:
-  hardware: NVIDIA L4 (planned)
-  gpu_hours: null  # TODO: fill after real run
+  hardware: NVIDIA L4
+  gpu_hours: 0.4575131969444444  # Modal GPU call execution, including the pilot
+  job_ids:
+    - ap-yJG1Z3fOe7Qf5CT7jtTKUj
+    - fc-01M8RGSQZGDZDW1723EA9FYJRP
+    - fc-01M8RGSW0XN3F8GF8PQFZX75TH
+    - fc-01M8RHM69F3QYZQNZSJQ0CS30X
+    - fc-01M8RJ0N69D6CTKQGZMHH0EY1R
+    - fc-01M8RJD4X8F742RPH9W87C9NDE
 claims:
   - id: 2410.11648/claim-white-dwarf-euler-runtime-checkpoints
     anchor: Section 3.1 and Table 1
     scale: reduced
-    scale_notes: Euler comparison at source length and seed count, limited to reversible and recursive-44.
+    scale_notes: Three source-length Euler pairs at 2 and 44 stored states. Other checkpoint counts and solvers are outside this comparison.
     entrypoint: claims/white_dwarf_euler/run.sh
-    runtime_s: null  # TODO: fill after real run
-    verdict: inconclusive  # TODO: fill after real run
-    confidence: 0
-    justification: Initialized. The six-fit training comparison has not been run.
+    runtime_s: 1225.849412  # Total GPU call execution for the three fresh pairs
+    verdict: verified
+    confidence: 0.9
+    justification: Across three float64 L4 pairs, reversible Euler used 2 states and averaged 92.96 s for 1,000 timed updates. Recursive Euler used 44 checkpoints and averaged 295.72 s. Both means fell within one published Table 1 SD, and all paired speedups exceeded 2.5x. The mean paired speedup was 3.18x.
 provenance:
   harness: codex
   models: [gpt-6.2-sol]
   human_involvement: steering
   consulted_other_repros: false
+  # trace: TODO link the provenance trace if available
 consent:
   license: null  # TODO: select a license for original files before submission
-  pii_scrubbed: false  # TODO: review real run logs
+  pii_scrubbed: false  # TODO: submitter to confirm
   terms_accepted: false  # TODO: obtain submitter's consent before submission

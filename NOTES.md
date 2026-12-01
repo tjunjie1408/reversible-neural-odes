@@ -31,7 +31,24 @@ Write \(\Psi_h(t,u)\) for the base Euler *increment* \(h f(t,u)\). For the pinne
 4. **Audit state accounting.** Confirm the two reconstructed state components and the 44-checkpoint configuration against the source. `SaveAt(steps=True)` retains trajectory outputs, and the fork also records step times in its reversible residuals. Allocator peaks can reflect solver buffers, compilation, model and optimizer state, and the allocator policy. Process RSS is a host-side lifetime peak. Log optional byte counts separately with their scope and device. [Reversible residuals](https://github.com/sammccallum/diffrax/blob/759aaa65be98804d031cebf4e5cb25b2dec96126/diffrax/_adjoint.py#L902-L910)
 5. **Check the discrete gradient directly.** Use the fork's `ReversibleAdjoint` against JAX differentiation through the same eight coupled Euler steps on \(y'=a y\), with a loss over the saved states. Check forward parity first, then gradients with respect to \(a\) and \(y_0\), for float32 and float64. The NumPy unit test separately reconstructs states and compares the resulting parameter gradient to a forward-mode chain rule and centered finite differences. This tests the discrete adjoint on a small case. Long-horizon reconstruction can still accumulate floating-point error.
 
-### Portfolio hooks after the sweep
+## Observed results on NVIDIA L4
 
-- **LinkedIn** — “How much training time does a two-state reversible solver save on a white-dwarf Neural ODE?” Show seed-paired timings by checkpoint count, with first-update time and loss displayed separately.
-- **Resume** — “Benchmarked reversible and checkpointed adjoints in JAX/Diffrax on a matched GPU, verified discrete gradients, and quantified runtime and state-count tradeoffs across paired seeds.” Add measured values after replay.
+The detached run `white-dwarf-sweep-v1` completed a seed-0 pilot and six fresh float64 fits. Each fit ran in a fresh process. Seeds 0 and 2 ran reversible Euler first, and seed 1 ran recursive Euler first. The table reports means and sample SDs over the three fresh pairs.
+
+| Metric | Reversible Euler | Recursive Euler |
+| --- | ---: | ---: |
+| Stored solver states | 2 | 44 |
+| First synchronized update including JIT (s) | 1.775 ± 0.032 | 3.156 ± 0.051 |
+| 1,000 timed updates (s) | 92.957 ± 0.713 | 295.723 ± 0.985 |
+| Best pre-update MSE (×10⁻⁵) | 8.660 ± 3.156 | 8.791 ± 3.058 |
+| Final post-update MSE (×10⁻⁵) | 8.645 ± 3.148 | 8.775 ± 3.051 |
+| Peak process RSS (GiB) | 1.054 ± 0.001 | 1.069 ± 0.002 |
+| JAX allocator peak (bytes) | 108,032 | 103,168 |
+
+Reversible Euler saved **202.766 ± 1.656 s** per pair. The speedups for seeds 0, 1, and 2 were 3.221×, 3.161×, and 3.163×. The averaged timings fall within one published SD of both Table 1 Euler means. This descriptive tolerance accounts for cross-environment variation and comes from the paper's reported spread. Each pair also exceeded the paper's 2.5× speedup floor. The `verified` verdict covers the Euler runtime and stored-state comparison.
+
+Both mean post-update losses fall within half the last reported digit (`5e-6`) of the Section 3.1 reference `9e-5`. The paired post-update MSE gap (recursive minus reversible) averaged `1.30e-6` with a sample SD of `1.01e-6`. Each method follows the pinned source's target generation, so this gap combines the effects of training and target discretization. The 22× difference in stored solver states accompanied a 1.05–1.07 GiB range of process RSS across both methods. The JAX counter covers bytes tracked by its allocator, sampled after the timed loop and before final evaluation.
+
+The pilot's scalar gradient comparison passed on the L4. The maximum forward and gradient errors were `8.57e-8` and `1.19e-7` in float32 (tolerance `2e-6`), and `1.67e-16` and `2.22e-16` in float64 (tolerance `2e-12`). The scope is eight coupled Euler steps on the test equation.
+
+The three sweep calls ran for 1,225.849412 s in total. The sweep and its pilot used 1,647.047509 s of GPU function execution (0.457513 GPU-hours). Exact per-fit values and the controller timings are in the [results](claims/white_dwarf_euler/results.json) and [completion marker](claims/white_dwarf_euler/logs/sweep-complete.json).

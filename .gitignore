@@ -27,3 +27,4 @@ data/cache/
 wandb/
 outputs/
 *.log
+!claims/white_dwarf_euler/logs/*.log

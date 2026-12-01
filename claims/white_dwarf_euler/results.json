@@ -1,0 +1,407 @@
+{
+  "claim_id": "2410.11648/claim-white-dwarf-euler-runtime-checkpoints",
+  "verdict": "verified",
+  "verdict_scope": "Table 1 Euler runtime and solver state counts on one L4 per pair.",
+  "run_id": "white-dwarf-sweep-v1",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "quantities": [
+    {
+      "key": "reversible_timed_training_s",
+      "paper_value": 90,
+      "measured": [
+        92.14392137200008,
+        93.47893183199994,
+        93.24764410900002
+      ],
+      "unit": "s",
+      "direction": "match",
+      "tolerance": {
+        "abs": 18
+      },
+      "tolerance_basis": "One reported Table 1 SD, converted to seconds.",
+      "mean": 92.95683243766668,
+      "sample_sd": 0.7134366147143207
+    },
+    {
+      "key": "reversible_stored_states",
+      "paper_value": 2,
+      "measured": [
+        2,
+        2,
+        2
+      ],
+      "unit": "states",
+      "direction": "match",
+      "tolerance": {
+        "abs": 0
+      },
+      "tolerance_basis": "Exact Table 1 configuration.",
+      "mean": 2,
+      "sample_sd": 0.0
+    },
+    {
+      "key": "reversible_best_loss",
+      "paper_value": 9e-05,
+      "measured": [
+        0.0001227288389573517,
+        6.443444651595432e-05,
+        7.263540544256586e-05
+      ],
+      "unit": "MSE",
+      "direction": "match",
+      "tolerance": {
+        "abs": 5e-06
+      },
+      "tolerance_basis": "Half of the last reported digit in Section 3.1.",
+      "mean": 8.659956363862396e-05,
+      "sample_sd": 3.155641508665575e-05
+    },
+    {
+      "key": "reversible_final_loss",
+      "paper_value": 9e-05,
+      "measured": [
+        0.00012250236785612582,
+        6.436225825039864e-05,
+        7.249006039145021e-05
+      ],
+      "unit": "MSE",
+      "direction": "match",
+      "tolerance": {
+        "abs": 5e-06
+      },
+      "tolerance_basis": "Half of the last reported digit in Section 3.1.",
+      "mean": 8.645156216599156e-05,
+      "sample_sd": 3.148429346661417e-05
+    },
+    {
+      "key": "recursive_timed_training_s",
+      "paper_value": 312,
+      "measured": [
+        296.81244417799996,
+        295.45966322999993,
+        294.89582338599985
+      ],
+      "unit": "s",
+      "direction": "match",
+      "tolerance": {
+        "abs": 42
+      },
+      "tolerance_basis": "One reported Table 1 SD, converted to seconds.",
+      "mean": 295.72264359799993,
+      "sample_sd": 0.9850014317486262
+    },
+    {
+      "key": "recursive_stored_states",
+      "paper_value": 44,
+      "measured": [
+        44,
+        44,
+        44
+      ],
+      "unit": "states",
+      "direction": "match",
+      "tolerance": {
+        "abs": 0
+      },
+      "tolerance_basis": "Exact Table 1 configuration.",
+      "mean": 44,
+      "sample_sd": 0.0
+    },
+    {
+      "key": "recursive_best_loss",
+      "paper_value": 9e-05,
+      "measured": [
+        0.00012287544528528414,
+        6.618419795155897e-05,
+        7.465559227786835e-05
+      ],
+      "unit": "MSE",
+      "direction": "match",
+      "tolerance": {
+        "abs": 5e-06
+      },
+      "tolerance_basis": "Half of the last reported digit in Section 3.1.",
+      "mean": 8.790507850490382e-05,
+      "sample_sd": 3.0579994195939645e-05
+    },
+    {
+      "key": "recursive_final_loss",
+      "paper_value": 9e-05,
+      "measured": [
+        0.0001226515974973061,
+        6.610296288960107e-05,
+        7.450811828474863e-05
+      ],
+      "unit": "MSE",
+      "direction": "match",
+      "tolerance": {
+        "abs": 5e-06
+      },
+      "tolerance_basis": "Half of the last reported digit in Section 3.1.",
+      "mean": 8.775422622388526e-05,
+      "sample_sd": 3.0512809615805253e-05
+    },
+    {
+      "key": "paired_speedup",
+      "paper_value": 2.5,
+      "measured": [
+        3.2211831204764945,
+        3.160708594327962,
+        3.162501596729748
+      ],
+      "unit": "ratio",
+      "direction": "higher_is_better",
+      "tolerance": {
+        "abs": 0
+      },
+      "tolerance_basis": "Published lower bound across solvers.",
+      "mean": 3.181464437178068,
+      "sample_sd": 0.03440906954022031
+    }
+  ],
+  "figure": {
+    "anchor": "Table 1",
+    "plot": "figures/white_dwarf_runtime_vs_states.png",
+    "data": "figures/white_dwarf_runtime_vs_states.csv"
+  },
+  "additional_figures": [
+    {
+      "anchor": "Section 3.1",
+      "plot": "figures/white_dwarf_loss_comparison.png",
+      "data": "figures/white_dwarf_loss_comparison.csv"
+    }
+  ],
+  "environment": {
+    "device": "NVIDIA L4",
+    "dtype": "float64",
+    "versions": {
+      "jax": "0.4.38",
+      "jaxlib": "0.4.38",
+      "diffrax": "0.6.2",
+      "equinox": "0.11.11",
+      "optax": "0.2.4"
+    }
+  },
+  "per_fit": [
+    {
+      "seed": 0,
+      "method": "reversible",
+      "stored_states": 2,
+      "first_update_s": 1.8041729309999823,
+      "timed_training_s": 92.14392137200008,
+      "best_loss": 0.0001227288389573517,
+      "final_loss": 0.00012250236785612582,
+      "peak_process_rss_bytes": 1131245568,
+      "jax_allocator_peak_bytes": 108032,
+      "last_timed_pre_update_loss": 0.0001227288389573517
+    },
+    {
+      "seed": 0,
+      "method": "recursive",
+      "stored_states": 44,
+      "first_update_s": 3.1140349419999893,
+      "timed_training_s": 296.81244417799996,
+      "best_loss": 0.00012287544528528414,
+      "final_loss": 0.0001226515974973061,
+      "peak_process_rss_bytes": 1147985920,
+      "jax_allocator_peak_bytes": 103168,
+      "last_timed_pre_update_loss": 0.00012287544528528414
+    },
+    {
+      "seed": 1,
+      "method": "reversible",
+      "stored_states": 2,
+      "first_update_s": 1.7797893849999582,
+      "timed_training_s": 93.47893183199994,
+      "best_loss": 6.443444651595432e-05,
+      "final_loss": 6.436225825039864e-05,
+      "peak_process_rss_bytes": 1133068288,
+      "jax_allocator_peak_bytes": 108032,
+      "last_timed_pre_update_loss": 6.443444651595432e-05
+    },
+    {
+      "seed": 1,
+      "method": "recursive",
+      "stored_states": 44,
+      "first_update_s": 3.1416689659999975,
+      "timed_training_s": 295.45966322999993,
+      "best_loss": 6.618419795155897e-05,
+      "final_loss": 6.610296288960107e-05,
+      "peak_process_rss_bytes": 1146462208,
+      "jax_allocator_peak_bytes": 103168,
+      "last_timed_pre_update_loss": 6.618419795155897e-05
+    },
+    {
+      "seed": 2,
+      "method": "reversible",
+      "stored_states": 2,
+      "first_update_s": 1.7414129389999289,
+      "timed_training_s": 93.24764410900002,
+      "best_loss": 7.263540544256586e-05,
+      "final_loss": 7.249006039145021e-05,
+      "peak_process_rss_bytes": 1132134400,
+      "jax_allocator_peak_bytes": 108032,
+      "last_timed_pre_update_loss": 7.263540544256586e-05
+    },
+    {
+      "seed": 2,
+      "method": "recursive",
+      "stored_states": 44,
+      "first_update_s": 3.212811673000033,
+      "timed_training_s": 294.89582338599985,
+      "best_loss": 7.465559227786835e-05,
+      "final_loss": 7.450811828474863e-05,
+      "peak_process_rss_bytes": 1149751296,
+      "jax_allocator_peak_bytes": 103168,
+      "last_timed_pre_update_loss": 7.465559227786835e-05
+    }
+  ],
+  "method_summary": {
+    "reversible": {
+      "first_update_s": {
+        "mean": 1.7751250849999565,
+        "sample_sd": 0.031638914643666353
+      },
+      "timed_training_s": {
+        "mean": 92.95683243766668,
+        "sample_sd": 0.7134366147143207
+      },
+      "best_loss": {
+        "mean": 8.659956363862396e-05,
+        "sample_sd": 3.155641508665575e-05
+      },
+      "final_loss": {
+        "mean": 8.645156216599156e-05,
+        "sample_sd": 3.148429346661417e-05
+      },
+      "peak_process_rss_bytes": {
+        "mean": 1132149418.6666667,
+        "sample_sd": 911452.8072595603
+      },
+      "jax_allocator_peak_bytes": {
+        "mean": 108032,
+        "sample_sd": 0.0
+      },
+      "stored_states": {
+        "mean": 2,
+        "sample_sd": 0.0
+      }
+    },
+    "recursive": {
+      "first_update_s": {
+        "mean": 3.1561718603333397,
+        "sample_sd": 0.050960387604460144
+      },
+      "timed_training_s": {
+        "mean": 295.72264359799993,
+        "sample_sd": 0.9850014317486262
+      },
+      "best_loss": {
+        "mean": 8.790507850490382e-05,
+        "sample_sd": 3.0579994195939645e-05
+      },
+      "final_loss": {
+        "mean": 8.775422622388526e-05,
+        "sample_sd": 3.0512809615805253e-05
+      },
+      "peak_process_rss_bytes": {
+        "mean": 1148066474.6666667,
+        "sample_sd": 1646023.0128030814
+      },
+      "jax_allocator_peak_bytes": {
+        "mean": 103168,
+        "sample_sd": 0.0
+      },
+      "stored_states": {
+        "mean": 44,
+        "sample_sd": 0.0
+      }
+    }
+  },
+  "per_pair": [
+    {
+      "seed": 0,
+      "training_seconds_saved": 204.66852280599988,
+      "speedup": 3.2211831204764945,
+      "final_loss_difference": 1.492296411802728e-07
+    },
+    {
+      "seed": 1,
+      "training_seconds_saved": 201.980731398,
+      "speedup": 3.160708594327962,
+      "final_loss_difference": 1.7407046392024355e-06
+    },
+    {
+      "seed": 2,
+      "training_seconds_saved": 201.64817927699983,
+      "speedup": 3.162501596729748,
+      "final_loss_difference": 2.0180578932984112e-06
+    }
+  ],
+  "paired_summary": {
+    "training_seconds_saved": {
+      "mean": 202.76581116033324,
+      "sample_sd": 1.6561646757530029
+    },
+    "speedup": {
+      "mean": 3.181464437178068,
+      "sample_sd": 0.03440906954022031
+    },
+    "final_loss_difference": {
+      "mean": 1.3026640578937066e-06,
+      "sample_sd": 1.0084837242780377e-06
+    }
+  },
+  "gradient_audit": {
+    "stage": "pilot",
+    "device": "NVIDIA L4",
+    "results": [
+      {
+        "event": "discrete_gradient_audit",
+        "dtype": "float32",
+        "tolerance": 2e-06,
+        "max_forward_abs_error": 8.570629916881956e-08,
+        "max_gradient_abs_error": 1.1920928955078125e-07,
+        "reversible_gradient": [
+          0.20985570549964905,
+          0.5852344036102295
+        ],
+        "direct_gradient": [
+          0.20985573530197144,
+          0.585234522819519
+        ],
+        "passed": true
+      },
+      {
+        "event": "discrete_gradient_audit",
+        "dtype": "float64",
+        "tolerance": 2e-12,
+        "max_forward_abs_error": 1.6653345369377348e-16,
+        "max_gradient_abs_error": 2.220446049250313e-16,
+        "reversible_gradient": [
+          0.20985570107580748,
+          0.5852344102430054
+        ],
+        "direct_gradient": [
+          0.20985570107580764,
+          0.5852344102430052
+        ],
+        "passed": true
+      }
+    ]
+  },
+  "interpretation": {
+    "first_update_s": "First synchronized update including JIT.",
+    "timed_training_s": "1,000 synchronized updates after the first update.",
+    "best_loss": "Minimum pre-update MSE from the timed loop.",
+    "final_loss": "MSE reevaluated after the last timed update.",
+    "loss_scope": "Each method uses its own source-generated target. Paper loss is a broader Section 3.1 reference.",
+    "memory_scope": "Stored states describe the adjoint configuration. RSS is a process lifetime host peak. The JAX peak counts bytes in use reported by the device allocator. Both peaks are sampled after the timed loop, before final evaluation.",
+    "table_1_ratio_of_means": 3.466666666666667,
+    "dispersion": "Sample SD with denominator n-1 over the three seeds. Pilot excluded."
+  }
+}

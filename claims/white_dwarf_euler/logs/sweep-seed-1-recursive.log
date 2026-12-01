@@ -1,0 +1,14 @@
+{"event": "fit_start", "seed": 1, "method": "recursive", "stored_states": 44, "recursive_checkpoints": 44, "device": "NVIDIA L4", "backend": "gpu", "dtype": "float64", "dt": 0.005, "horizon": 5, "coupling": null, "versions": {"jax": "0.4.38", "jaxlib": "0.4.38", "diffrax": "0.6.2", "equinox": "0.11.11", "optax": "0.2.4"}}
+{"event": "warmup_complete", "seed": 1, "method": "recursive", "first_update_s": 3.1416689659999975, "loss": 0.7016270445344935}
+{"event": "timed_step", "seed": 1, "method": "recursive", "step": 0, "loss": 0.43987999059012023, "elapsed_s": 0.30234096399999544}
+{"event": "timed_step", "seed": 1, "method": "recursive", "step": 100, "loss": 0.0026170522534977405, "elapsed_s": 30.015382485000032}
+{"event": "timed_step", "seed": 1, "method": "recursive", "step": 200, "loss": 0.0019199331553640478, "elapsed_s": 59.29099952399997}
+{"event": "timed_step", "seed": 1, "method": "recursive", "step": 300, "loss": 0.001341554563062325, "elapsed_s": 88.77147795199994}
+{"event": "timed_step", "seed": 1, "method": "recursive", "step": 400, "loss": 0.000842031820071168, "elapsed_s": 118.53621665399999}
+{"event": "timed_step", "seed": 1, "method": "recursive", "step": 500, "loss": 0.0004787368494249217, "elapsed_s": 148.28255020999995}
+{"event": "timed_step", "seed": 1, "method": "recursive", "step": 600, "loss": 0.0002594893198020066, "elapsed_s": 178.03658247499993}
+{"event": "timed_step", "seed": 1, "method": "recursive", "step": 700, "loss": 0.0001483519154355198, "elapsed_s": 207.38594278300002}
+{"event": "timed_step", "seed": 1, "method": "recursive", "step": 800, "loss": 9.857581341074703e-05, "elapsed_s": 236.78510742000003}
+{"event": "timed_step", "seed": 1, "method": "recursive", "step": 900, "loss": 7.684231473161488e-05, "elapsed_s": 266.28207221799994}
+{"event": "timed_step", "seed": 1, "method": "recursive", "step": 999, "loss": 6.618419795155897e-05, "elapsed_s": 295.4588016769999}
+{"event": "fit_complete", "seed": 1, "method": "recursive", "stored_states": 44, "recursive_checkpoints": 44, "peak_process_rss_bytes": 1146462208, "jax_allocator_peak_bytes": 103168, "first_update_s": 3.1416689659999975, "timed_training_s": 295.45966322999993, "timed_updates": 1000, "best_loss": 6.618419795155897e-05, "last_timed_pre_update_loss": 6.618419795155897e-05, "final_loss": 6.610296288960107e-05}
