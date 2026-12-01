@@ -1,0 +1,31 @@
+schema: neurips26-repro/v1
+paper:
+  id: "2410.11648"
+  official_code:
+    url: https://github.com/sammccallum/reversible-solvers
+    sha: 344f914399ed4cd4d823d18e0a12d67ba5a75c88
+env:
+  kind: pip
+  base_image: python:3.12-bookworm@sha256:5f0cc9bc924d72614831d2b1575de5d7c4114609a0d42ca60dfc2f0abca10dd6
+compute:
+  hardware: NVIDIA L4 (planned)
+  gpu_hours: null  # TODO: fill after real run
+claims:
+  - id: 2410.11648/claim-white-dwarf-euler-runtime-checkpoints
+    anchor: Section 3.1 and Table 1
+    scale: reduced
+    scale_notes: Euler comparison at source length and seed count, limited to reversible and recursive-44.
+    entrypoint: claims/white_dwarf_euler/run.sh
+    runtime_s: null  # TODO: fill after real run
+    verdict: inconclusive  # TODO: fill after real run
+    confidence: 0
+    justification: Initialized. The six-fit training comparison has not been run.
+provenance:
+  harness: codex
+  models: [gpt-6.2-sol]
+  human_involvement: steering
+  consulted_other_repros: false
+consent:
+  license: null  # TODO: select a license for original files before submission
+  pii_scrubbed: false  # TODO: review real run logs
+  terms_accepted: false  # TODO: obtain submitter's consent before submission

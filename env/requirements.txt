@@ -1,0 +1,20 @@
+absl-py==2.1.0
+chex==0.1.89
+diffrax @ git+https://github.com/sammccallum/diffrax.git@759aaa65be98804d031cebf4e5cb25b2dec96126
+equinox==0.11.11
+etils==1.15.0
+jax==0.4.38
+jaxlib==0.4.38
+jaxtyping==0.2.38
+lineax==0.0.7
+ml-dtypes==0.5.1
+numpy==2.2.3
+opt-einsum==3.4.0
+optax==0.2.4
+optimistix==0.0.10
+scipy==1.15.2
+setuptools==84.2.1
+toolz==1.0.0
+typeguard==2.13.3
+typing-extensions==4.12.2
+wadler-lindig==0.1.4

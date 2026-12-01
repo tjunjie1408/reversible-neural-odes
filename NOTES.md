@@ -1,0 +1,37 @@
+# White-dwarf Euler reproduction card
+
+Sam McCallum and James Foster, [Efficient, Accurate and Stable Gradients for Neural ODEs](https://arxiv.org/html/2410.11648v2).
+
+## Pass 1 — Claim and scope
+
+- A Neural ODE learns a vector field by differentiating a loss through the numerical solve. Recursive checkpointing saves selected states and recomputes intermediates during backpropagation. Reversible Euler evolves two coupled states and reconstructs earlier states during the backward solve.
+- Table 1 reports **1.5 ± 0.3 minutes** for reversible Euler with **two states** and **5.2 ± 0.7 minutes** for recursive Euler with **44 checkpoints**. These are paper values, with standard deviations over three repeats. Section 3.1 also reports a shared mean final loss of approximately \(9\times 10^{-5}\). The source logs a minimum pre-update loss, so collect both loss definitions.
+- The replay covers the Euler pair and three paired initializations. Use the direction and magnitude of the paired timing differences and the loss curves to assess transfer to a matched L4. The published minutes depend on the original hardware and software.
+
+## Pass 2 — Formula-to-code audit
+
+Write \(\Psi_h(t,u)\) for the base Euler *increment* \(h f(t,u)\). For the pinned source \(\lambda=0.999\) and \(z_0=y_0\).
+
+| Formula or contract | Pinned upstream file and lines |
+| --- | --- |
+| White dwarf, \(y=(\varphi,\varphi')\) and \(f(t,y)=(y_2,-(y_1^2-C)^{3/2}-2y_2/(t+0.5))\). The shifted denominator is part of the source replay. | [`white_dwarf.py:17–24`](https://github.com/sammccallum/reversible-solvers/blob/344f914399ed4cd4d823d18e0a12d67ba5a75c88/dynamical_systems/experiments/white_dwarf/white_dwarf.py#L17-L24) |
+| \(y_0=(1,0)\), \(C=0.001\), \(T=5\), \(h=0.005\), 1,000 updates after warm-up. The target and prediction use the same adjoint configuration within a fit. | [`white_dwarf.py:38–63`](https://github.com/sammccallum/reversible-solvers/blob/344f914399ed4cd4d823d18e0a12d67ba5a75c88/dynamical_systems/experiments/white_dwarf/white_dwarf.py#L38-L63) |
+| x64 and source CLI: `--adjoint reversible --checkpoints 1 --key SEED` or `--adjoint recursive --checkpoints 44 --key SEED`. Reversible ignores the CLI checkpoint flag. | [`white_dwarf.py:14, 27–42`](https://github.com/sammccallum/reversible-solvers/blob/344f914399ed4cd4d823d18e0a12d67ba5a75c88/dynamical_systems/experiments/white_dwarf/white_dwarf.py#L14-L42) · [`run_checkpointed.sh:3–13`](https://github.com/sammccallum/reversible-solvers/blob/344f914399ed4cd4d823d18e0a12d67ba5a75c88/dynamical_systems/experiments/white_dwarf/run_checkpointed.sh#L3-L13) |
+| \(f_\theta(t,y)=W_2\tanh(W_1[t,y]+b_1)+b_2\), hidden width 10 in the experiment. | [`reversible/_models.py:24–41`](https://github.com/sammccallum/reversible-solvers/blob/344f914399ed4cd4d823d18e0a12d67ba5a75c88/dynamical_systems/reversible/_models.py#L24-L41) |
+| Mean squared error over the saved trajectory and both state components. AdamW uses learning rate \(10^{-2}\) and weight decay \(10^{-5}\). | [`reversible/_training.py:9–29, 42–59`](https://github.com/sammccallum/reversible-solvers/blob/344f914399ed4cd4d823d18e0a12d67ba5a75c88/dynamical_systems/reversible/_training.py#L9-L59) |
+| Reversible wrap and initial auxiliary state \(z_0=y_0\). \(y_{n+1}=\lambda(y_n-z_n)+z_n+\Psi_h(t_n,z_n)\), \(z_{n+1}=z_n-\Psi_{-h}(t_{n+1},y_{n+1})\). | [`diffrax/_adjoint.py:1106`](https://github.com/sammccallum/diffrax/blob/759aaa65be98804d031cebf4e5cb25b2dec96126/diffrax/_adjoint.py#L1106) · [`:1163–1173`](https://github.com/sammccallum/diffrax/blob/759aaa65be98804d031cebf4e5cb25b2dec96126/diffrax/_adjoint.py#L1163-L1173) · [`:1257–1293`](https://github.com/sammccallum/diffrax/blob/759aaa65be98804d031cebf4e5cb25b2dec96126/diffrax/_adjoint.py#L1257-L1293) |
+| Inverse: \(z_n=z_{n+1}+\Psi_{-h}(t_{n+1},y_{n+1})\), \(y_n=z_n+(y_{n+1}-z_n-\Psi_h(t_n,z_n))/\lambda\). The backward sweep propagates vector–Jacobian products and sums both initial-state gradient paths. | [`diffrax/_adjoint.py:973–1043`](https://github.com/sammccallum/diffrax/blob/759aaa65be98804d031cebf4e5cb25b2dec96126/diffrax/_adjoint.py#L973-L1043) |
+| Timing and loss: a warm-up update precedes the timed loop. The file records the smallest timed pre-update loss, initialized at 100. The final model is solved afterward. | [`reversible/_training.py:61–81`](https://github.com/sammccallum/reversible-solvers/blob/344f914399ed4cd4d823d18e0a12d67ba5a75c88/dynamical_systems/reversible/_training.py#L61-L81) |
+
+## Pass 3 — Replay and independent checks
+
+1. **Pair the runs.** Confirm the same GPU class, package pins, x64, initial seed, step count, optimizer, and logging cadence. The environment pins were chosen for compatibility with the archived fork. The experiment has no published lock for this subproject. Preserve the source's method-specific target generation. The coupled reversible steps and plain Euler can produce different target trajectories, which limits any claim about their losses under a shared target.
+2. **Time the same work.** Block on target generation and optimizer initialization first. Report the first JIT invocation plus its completed update as `first_update_s`. Time 1,000 updates with device synchronization and equal logging cadence. Evaluate the final trajectory after the timer. Record the three paired differences and per-method mean and standard deviation. Initialization, compilation and training measurements require a real fit.
+3. **Track loss at the correct model state.** `best_loss` follows the source minimum across the 1,000 timed pre-update losses. `last_timed_pre_update_loss` is the objective before the last optimizer update. `final_loss` reevaluates trajectory MSE at the parameters obtained after that update. Compare both measures with each other and with the number in Section 3.1.
+4. **Audit state accounting.** Confirm the two reconstructed state components and the 44-checkpoint configuration against the source. `SaveAt(steps=True)` retains trajectory outputs, and the fork also records step times in its reversible residuals. Allocator peaks can reflect solver buffers, compilation, model and optimizer state, and the allocator policy. Process RSS is a host-side lifetime peak. Log optional byte counts separately with their scope and device. [Reversible residuals](https://github.com/sammccallum/diffrax/blob/759aaa65be98804d031cebf4e5cb25b2dec96126/diffrax/_adjoint.py#L902-L910)
+5. **Check the discrete gradient directly.** Use the fork's `ReversibleAdjoint` against JAX differentiation through the same eight coupled Euler steps on \(y'=a y\), with a loss over the saved states. Check forward parity first, then gradients with respect to \(a\) and \(y_0\), for float32 and float64. The NumPy unit test separately reconstructs states and compares the resulting parameter gradient to a forward-mode chain rule and centered finite differences. This tests the discrete adjoint on a small case. Long-horizon reconstruction can still accumulate floating-point error.
+
+### Portfolio hooks after the sweep
+
+- **LinkedIn** — “How much training time does a two-state reversible solver save on a white-dwarf Neural ODE?” Show seed-paired timings by checkpoint count, with first-update time and loss displayed separately.
+- **Resume** — “Benchmarked reversible and checkpointed adjoints in JAX/Diffrax on a matched GPU, verified discrete gradients, and quantified runtime and state-count tradeoffs across paired seeds.” Add measured values after replay.
