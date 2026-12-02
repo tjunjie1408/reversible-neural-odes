@@ -1,3 +1,4 @@
+import csv
 import json
 import sys
 from pathlib import Path
@@ -59,6 +60,8 @@ def test_scaling_grid_counts_and_aggregation(tmp_path):
         (points_dir / f"{tag}.json").write_text(json.dumps({
             **spec,
             "status": "ok",
+            "device_kind": "NVIDIA L4",
+            "platform": "gpu",
             "stored_states": stored,
             "batch_size": 256,
             "n_steps": 1000,
@@ -85,6 +88,7 @@ def test_scaling_grid_counts_and_aggregation(tmp_path):
                     "n_steps": n_steps,
                     "coupling": 0.999,
                     "batch_size": 16,
+                    "device_kind": "NVIDIA L4",
                     "finite": True,
                     "ref_loss": 0.01,
                     "rev_loss": 0.01,
@@ -95,6 +99,9 @@ def test_scaling_grid_counts_and_aggregation(tmp_path):
                 }
                 for n_steps in scaling.GRAD_HORIZONS
             ]
+            if (dim, dtype_name) == (512, "float32"):
+                for row in recs:
+                    row["matmul_precision"] = "highest_fp32"
             (points_dir / f"{tag}.json").write_text(json.dumps({
                 "dim": dim, "dtype": dtype_name, "records": recs,
             }), encoding="utf-8")
@@ -102,9 +109,33 @@ def test_scaling_grid_counts_and_aggregation(tmp_path):
     summary = scaling.aggregate_scaling(tmp_path)
     assert summary["benchmark_points"] == 28
     assert summary["grad_audit_points"] == 32
-    assert (tmp_path / "scaling_vram_runtime.csv").is_file()
-    assert (tmp_path / "precision_gradient_drift.csv").is_file()
+    for name in ("scaling_vram_runtime.csv", "precision_gradient_drift.csv"):
+        output = (tmp_path / name).read_bytes()
+        committed = (ROOT / "figures" / f"reversible_{name}").read_bytes()
+        assert output.splitlines()[0] == committed.splitlines()[0]
+        assert b"\r" not in output
+        assert output.endswith(b"\n")
+    with (tmp_path / "precision_gradient_drift.csv").open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    assert {row["device_kind"] for row in rows} == {"NVIDIA L4"}
+    assert {row["platform"] for row in rows} == {"gpu"}
+    assert {row["matmul_precision"] for row in rows if row["dtype"] == "float64"} == {"float64"}
+    assert {row["matmul_precision"] for row in rows if row["dim"] == "512" and row["dtype"] == "float32"} == {"highest_fp32"}
+    assert {row["matmul_precision"] for row in rows if row["dim"] == "32" and row["dtype"] == "float32"} == {"default_tf32"}
     assert (tmp_path / "scaling_summary.json").is_file()
     pair = summary["paired_comparisons"][-1]
     assert pair["vram_ratio_recfull_over_rev"] == pytest.approx(10.0)
     assert pair["speedup_vs_recfull"] == pytest.approx(3.5)
+
+
+@pytest.mark.parametrize("options, expected", [([], "default"), (["--matmul-precision", "highest"], "highest")])
+def test_grad_audit_cli_matmul_precision(monkeypatch, tmp_path, options, expected):
+    out = tmp_path / "audit.json"
+    calls = []
+    monkeypatch.setattr(scaling, "run_grad_audit_group", lambda *args: calls.append(args))
+    monkeypatch.setattr(sys, "argv", [
+        "reversible_scaling.py", "grad-audit", "--dim", "32",
+        "--dtype", "float32", "--out", str(out), *options,
+    ])
+    scaling.main()
+    assert calls == [(32, "float32", out, expected)]

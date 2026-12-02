@@ -11,7 +11,7 @@ This workspace reproduces the Euler pair from Section 3.1 and Table 1 of [Effici
 
 Reversible Euler averaged **92.96 ± 0.71 s** per timed fit with two stored states. Recursive Euler averaged **295.72 ± 0.99 s** with 44 checkpoints. The mean paired speedup was **3.18 ± 0.03×**. The first update, including JIT, averaged 1.78 s and 3.16 s respectively. Values with uncertainty are means and sample SDs across seeds 0, 1, and 2.
 
-Mean post-update MSE was 8.65 × 10⁻⁵ for reversible Euler and 8.78 × 10⁻⁵ for recursive Euler. Each method used its own source-generated target trajectory. Process RSS peaks were 1.05–1.07 GiB across the six fits. The state counts describe the adjoints' solver state retention.
+Mean post-update MSE was 8.65 × 10⁻⁵ for reversible Euler and 8.78 × 10⁻⁵ for recursive Euler. Each method used its own source-generated target trajectory. Process RSS peaks were 1.05–1.07 GiB across the six fits. The 22× ratio measures stored solver states (44 vs two). The peak JAX GPU allocator count was 4.7% higher for reversible Euler (108,032 B vs 103,168 B).
 
 - [Runtime and stored states](figures/white_dwarf_runtime_vs_states.png) · [CSV](figures/white_dwarf_runtime_vs_states.csv)
 - [Convergence and endpoint MSE](figures/white_dwarf_loss_comparison.png) · [CSV](figures/white_dwarf_loss_comparison.csv)
@@ -23,15 +23,16 @@ From this directory, use Bash, Git, and Python 3.12. Activate a virtual environm
 
 ```bash
 # Set up once with network access.
-python -m pip install -r env/requirements.txt
+python -m pip install -r env/requirements.txt pytest
 # On Linux/NVIDIA, use this install command for CUDA instead.
-# python -m pip install -r env/requirements.txt 'jax[cuda12]==0.4.38'
+# python -m pip install -r env/requirements.txt 'jax[cuda12]==0.4.38' pytest
 bash data/fetch.sh
 
 # Run offline.
+python -m pytest -q tests
 JAX_PLATFORMS=cpu bash claims/white_dwarf_euler/run.sh --audit-only
 set -o pipefail
-bash claims/white_dwarf_euler/run.sh --memory 2>&1 | tee claims/white_dwarf_euler/logs/paired.log
+mkdir -p outputs && bash claims/white_dwarf_euler/run.sh --memory 2>&1 | tee outputs/paired.log
 ```
 
 Set `JAX_PLATFORMS=cuda` to require a GPU. Use `--seed 0` for one pair or add `--method reversible` or `--method recursive` for one fit. The entrypoint writes JSON Lines to stdout. Compare `timed_training_s`, `best_loss`, and `final_loss` from each completed fit. The fast unit suite needs only NumPy and pytest.
@@ -55,6 +56,8 @@ The submission manifest remains a draft pending consent, license selection, and 
 
 ## Secondary High-Dimensional Scaling & Precision Crossover Audit (`scaling-crossover-v1`)
 
-An original scaling suite ([`reversible_scaling.py`](reversible_scaling.py), Modal app `ap-t66FLQ7eHJ3ZAHNty8bryF`, `2,719.477 s` wall time, `$1.018` recorded billing, `D ∈ {2, 32, 128, 512}` × `{float32, float64}`) maps the exact memory/compute crossover and horizon gradient parity (`N ∈ {8, 100, 500, 1,000}`):
+The [scaling suite](reversible_scaling.py) measures runtime, allocator usage, and gradient parity on NVIDIA L4 for dimensions 2, 32, 128, and 512. Each point is a single run with seed 0.
 - **VRAM vs compute crossover (`SaveAt(t1=True)`):** At `D=512 float64`, `reversible` keeps peak GPU VRAM at **`46.07 MiB`** vs `recursive_44` `165.05 MiB` (`3.58×`) and `recursive_full` `1,061.05 MiB` (`23.03×`), and in `float32` keeps `77.02 MiB` vs `529.03 MiB` (`6.87×`)—whereas `SaveAt(steps=True)` hides those savings behind `3,100–4,056 MiB (3.03–3.96 GiB)` JAX trajectory buffers. On L4, `reversible` beats `recursive_44` in `float32` runtime across all tested `D` (`2.34× -> 1.37×`), but reverses under `float64` recomputation overhead for `D >= 32` (`1.02× -> 0.93× -> 0.79× -> 0.66×`).
-- **Precision parity:** `float64` stays within `2.19e-16–4.09e-15` relative L2 gradient error through `1,000` steps across all dimensions, compared with `1.05e-6–5.20e-4` in `float32`. See [`figures/reversible_scaling_vram_runtime.png`](figures/reversible_scaling_vram_runtime.png) ([CSV](figures/reversible_scaling_vram_runtime.csv)), [`figures/reversible_precision_gradient_drift.png`](figures/reversible_precision_gradient_drift.png) ([CSV](figures/reversible_precision_gradient_drift.csv)), and [NOTES.md](NOTES.md#secondary-high-dimensional-scaling--precision-crossover-audit-scaling-crossover-v1).
+- **Precision parity:** At dimensions 32–512 the default float32 matmul path already had `3.01e-4–5.20e-4` relative L2 gradient error after eight steps. On L4, requesting IEEE FP32 matmuls (`--matmul-precision highest`) reduced that to `1.96e-7–2.05e-7` at eight steps and gave `9.73e-6–1.73e-5` at 1,000 steps. This supports TF32 as the source of the elevated short-horizon error. Float64 stayed within `2.19e-16–4.09e-15` across all dimensions and horizons. [Gradient figure](figures/reversible_precision_gradient_drift.png) · [CSV](figures/reversible_precision_gradient_drift.csv) · [Audit notes](NOTES.md#secondary-high-dimensional-scaling--precision-crossover-audit-scaling-crossover-v1)
+
+Install Matplotlib during setup with `python -m pip install matplotlib`. Then run `python plot_reversible_scaling.py` offline to render both scaling figures from their CSVs. [Runtime and allocator figure](figures/reversible_scaling_vram_runtime.png) · [CSV](figures/reversible_scaling_vram_runtime.csv)

@@ -180,11 +180,77 @@ scaling_image = image.add_local_file(
 )
 
 
-def _run_scaling_subcommand(args, x64_flag):
+def _run_scaling_subcommand(args, x64_flag, timeout=None):
     import os
 
     env = dict(os.environ, JAX_ENABLE_X64="1" if x64_flag else "0", PYTHONUNBUFFERED="1")
-    subprocess.run(["python", "-u", "reversible_scaling.py", *args], cwd=WORKDIR, env=env, check=True)
+    subprocess.run(
+        ["python", "-u", "reversible_scaling.py", *args],
+        cwd=WORKDIR, env=env, check=True, timeout=timeout,
+    )
+
+
+GRAD_AUDIT_TIMEOUT_S = 119
+
+
+@app.function(
+    image=scaling_image.env({"JAX_DEFAULT_MATMUL_PRECISION": "highest"}),
+    gpu=GPU, cpu=CPU, memory=SCALING_MEMORY_MIB, timeout=GRAD_AUDIT_TIMEOUT_S,
+    max_containers=1, retries=0, block_network=True, volumes={str(OUTPUT): volume},
+)
+def run_grad_audit_fp32_highest(run_id: str = "scaling-fp32-highest-v1") -> dict:
+    """Measure the existing gradient grid in full float32 on one L4."""
+    import sys
+
+    if not run_id or run_id in (".", "..") or any(ch in run_id for ch in ("/", "\\")):
+        raise ValueError("run_id must be a single directory name")
+    if WORKDIR not in sys.path:
+        sys.path.insert(0, WORKDIR)
+    from reversible_scaling import DIMS, GRAD_FIELDS, GRAD_HORIZONS, grad_tag, read_grad_records, write_csv, write_json
+
+    start = time.monotonic()
+    deadline = start + GRAD_AUDIT_TIMEOUT_S - 5
+    volume.reload()
+    run_dir = OUTPUT / run_id
+    marker = run_dir / "grad-audit-complete.json"
+    if marker.is_file():
+        return json.loads(marker.read_text(encoding="utf-8"))
+
+    records = []
+    try:
+        for dim in DIMS:
+            path = run_dir / "points" / f"{grad_tag(dim, 'float32')}.json"
+            if not path.is_file():
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError(f"Gradient audit deadline reached before D={dim}")
+                _run_scaling_subcommand([
+                    "grad-audit", "--dim", str(dim), "--dtype", "float32",
+                    "--matmul-precision", "highest", "--out", str(path),
+                ], False, timeout=remaining)
+            group = read_grad_records(path)
+            if [row["n_steps"] for row in group] != list(GRAD_HORIZONS) or any(
+                row["dim"] != dim or row["dtype"] != "float32"
+                or row["device_kind"] != "NVIDIA L4" or row["platform"] != "gpu"
+                or row["matmul_precision"] != "highest_fp32" or not row["finite"]
+                for row in group
+            ):
+                raise ValueError(f"Invalid L4 highest-precision audit group at D={dim}")
+            records.extend(group)
+            volume.commit()
+
+        write_csv(run_dir / "precision_gradient_drift.csv", GRAD_FIELDS, records)
+        summary = {
+            "run_id": run_id,
+            "function_call_id": modal.current_function_call_id(),
+            "wall_seconds": time.monotonic() - start,
+            "grad_audit_points": len(records),
+            "grad_audits": records,
+        }
+        write_json(marker, summary)
+        return summary
+    finally:
+        volume.commit()
 
 
 @app.function(

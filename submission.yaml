@@ -23,7 +23,7 @@ claims:
     scale: reduced
     scale_notes: Three source-length Euler pairs at 2 and 44 stored states. Other checkpoint counts and solvers are outside this comparison.
     entrypoint: claims/white_dwarf_euler/run.sh
-    runtime_s: 1225.849412  # Total GPU call execution for the three fresh pairs
+    runtime_s: 1225.849412  # Sum of Modal execution_time_seconds for the three fresh pairs. See NOTES.md for worker timers.
     verdict: verified
     confidence: 0.9
     justification: Across three float64 L4 pairs, reversible Euler used 2 states and averaged 92.96 s for 1,000 timed updates. Recursive Euler used 44 checkpoints and averaged 295.72 s. Both means fell within one published Table 1 SD, and all paired speedups exceeded 2.5x. The mean paired speedup was 3.18x.

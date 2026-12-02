@@ -19,6 +19,20 @@ METHODS = ("reversible", "recursive_44", "recursive_full")
 SAVE_STEPS_CONTRAST_POINTS = ((2, "float64"), (512, "float64"))
 SAVE_STEPS_METHODS = ("reversible", "recursive_44")
 GRAD_HORIZONS = (8, 100, 500, 1000)
+MATMUL_PRECISIONS = ("default", "highest")
+BENCH_FIELDS = (
+    "kind", "dim", "dtype", "method", "save_mode", "batch_size", "n_steps",
+    "timed_updates", "hidden_dim", "stored_states", "device_kind", "platform",
+    "status", "first_update_s", "timed_updates_s", "ms_per_update",
+    "initial_loss", "final_loss", "peak_process_rss_bytes",
+    "jax_allocator_peak_bytes", "peak_vram_mib",
+)
+GRAD_FIELDS = (
+    "kind", "dim", "dtype", "n_steps", "coupling", "batch_size", "device_kind",
+    "platform", "matmul_precision", "finite", "ref_loss", "rev_loss",
+    "max_forward_abs_err", "max_grad_abs_err", "rel_grad_l2_err",
+    "grad_cosine_similarity",
+)
 
 BATCH_SIZE = 256
 GRAD_BATCH_SIZE = 16
@@ -71,6 +85,34 @@ def write_json(path, payload):
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n", encoding="utf-8")
     temporary.replace(path)
+
+
+def write_csv(path, fields, rows):
+    with Path(path).open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def grad_precision_label(dtype_name, device_kind, matmul_precision):
+    if dtype_name == "float64":
+        return "float64"
+    if matmul_precision == "highest":
+        return "highest_fp32"
+    if device_kind == "NVIDIA L4":
+        return "default_tf32"
+    return "default"
+
+
+def read_grad_records(path):
+    group = json.loads(Path(path).read_text(encoding="utf-8"))
+    for row in group["records"]:
+        device_kind = row.get("device_kind")
+        # The original L4 records predate the platform and precision fields.
+        if device_kind == "NVIDIA L4":
+            row.setdefault("platform", "gpu")
+        row.setdefault("matmul_precision", grad_precision_label(row["dtype"], device_kind, "default"))
+    return group["records"]
 
 
 def coupled_oscillator_numpy(states, coupling=0.15, damping=0.25, tanh_coeff=0.1):
@@ -309,12 +351,14 @@ def run_benchmark_point(dim, dtype_name, method, save_mode, out_path):
     return payload
 
 
-def run_grad_audit_group(dim, dtype_name, out_path):
+def run_grad_audit_group(dim, dtype_name, out_path, matmul_precision="default"):
     jax, jnp, jnp_dtype = _configure_jax(dtype_name)
+    jax.config.update("jax_default_matmul_precision", matmul_precision)
     import diffrax as dfx
     import equinox as eqx
 
     device = jax.devices()[0]
+    precision_label = grad_precision_label(dtype_name, device.device_kind, matmul_precision)
     key = jax.random.PRNGKey(SEED + dim)
     data_key, model_key = jax.random.split(key, 2)
     y0 = jax.random.uniform(data_key, (GRAD_BATCH_SIZE, dim), minval=-0.5, maxval=0.5, dtype=jnp_dtype)
@@ -387,6 +431,8 @@ def run_grad_audit_group(dim, dtype_name, out_path):
             "coupling": COUPLING,
             "batch_size": GRAD_BATCH_SIZE,
             "device_kind": device.device_kind,
+            "platform": device.platform,
+            "matmul_precision": precision_label,
             "finite": finite,
             "ref_loss": float(l_ref),
             "rev_loss": float(l_rev),
@@ -396,7 +442,7 @@ def run_grad_audit_group(dim, dtype_name, out_path):
             "grad_cosine_similarity": cosine_sim,
         })
 
-    payload = {"dim": int(dim), "dtype": dtype_name, "records": records}
+    payload = {"dim": int(dim), "dtype": dtype_name, "matmul_precision": precision_label, "records": records}
     write_json(out_path, payload)
     return payload
 
@@ -418,8 +464,7 @@ def aggregate_scaling(run_dir):
             path = points_dir / f"{grad_tag(dim, dtype_name)}.json"
             if not path.is_file():
                 raise FileNotFoundError(f"Missing gradient audit group: {path}")
-            group = json.loads(path.read_text(encoding="utf-8"))
-            grad_records.extend(group["records"])
+            grad_records.extend(read_grad_records(path))
     if len(grad_records) != len(expected_grad_audit_points()):
         raise ValueError(f"Expected {len(expected_grad_audit_points())} grad audit records, got {len(grad_records)}")
 
@@ -461,29 +506,8 @@ def aggregate_scaling(run_dir):
                 "speedup_vs_recfull": speedup_vs_full,
             })
 
-    bench_fields = (
-        "dim", "dtype", "method", "save_mode", "stored_states", "status",
-        "batch_size", "n_steps", "timed_updates", "hidden_dim",
-        "first_update_s", "timed_updates_s", "ms_per_update",
-        "initial_loss", "final_loss", "peak_vram_mib",
-        "jax_allocator_peak_bytes", "peak_process_rss_bytes", "error",
-    )
-    with (run_dir / "scaling_vram_runtime.csv").open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=bench_fields, extrasaction="ignore")
-        writer.writeheader()
-        for row in benchmarks:
-            writer.writerow({field: row.get(field) for field in bench_fields})
-
-    grad_fields = (
-        "dim", "dtype", "n_steps", "coupling", "batch_size", "finite",
-        "ref_loss", "rev_loss", "max_forward_abs_err",
-        "max_grad_abs_err", "rel_grad_l2_err", "grad_cosine_similarity",
-    )
-    with (run_dir / "precision_gradient_drift.csv").open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=grad_fields)
-        writer.writeheader()
-        for row in grad_records:
-            writer.writerow({field: row.get(field) for field in grad_fields})
+    write_csv(run_dir / "scaling_vram_runtime.csv", BENCH_FIELDS, benchmarks)
+    write_csv(run_dir / "precision_gradient_drift.csv", GRAD_FIELDS, grad_records)
 
     summary = {
         "benchmark_points": len(benchmarks),
@@ -510,6 +534,7 @@ def main():
     grad = subparsers.add_parser("grad-audit")
     grad.add_argument("--dim", type=int, choices=DIMS, required=True)
     grad.add_argument("--dtype", choices=DTYPES, required=True)
+    grad.add_argument("--matmul-precision", choices=MATMUL_PRECISIONS, default="default")
     grad.add_argument("--out", type=Path, required=True)
 
     agg = subparsers.add_parser("aggregate")
@@ -519,7 +544,7 @@ def main():
     if args.command == "benchmark":
         run_benchmark_point(args.dim, args.dtype, args.method, args.save_mode, args.out)
     elif args.command == "grad-audit":
-        run_grad_audit_group(args.dim, args.dtype, args.out)
+        run_grad_audit_group(args.dim, args.dtype, args.out, args.matmul_precision)
     else:
         aggregate_scaling(args.run_dir)
 
