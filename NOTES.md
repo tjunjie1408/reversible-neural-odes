@@ -52,3 +52,21 @@ Both mean post-update losses fall within half the last reported digit (`5e-6`) o
 The pilot's scalar gradient comparison passed on the L4. The maximum forward and gradient errors were `8.57e-8` and `1.19e-7` in float32 (tolerance `2e-6`), and `1.67e-16` and `2.22e-16` in float64 (tolerance `2e-12`). The scope is eight coupled Euler steps on the test equation.
 
 The three sweep calls ran for 1,225.849412 s in total. The sweep and its pilot used 1,647.047509 s of GPU function execution (0.457513 GPU-hours). Exact per-fit values and the controller timings are in the [results](claims/white_dwarf_euler/results.json) and [completion marker](claims/white_dwarf_euler/logs/sweep-complete.json).
+
+## Secondary High-Dimensional Scaling & Precision Crossover Audit (`scaling-crossover-v1`)
+
+To measure where `ReversibleAdjoint` shifts from a runtime speedup to an actual device-VRAM bottleneck relief—and where `float32` diverges from exact discrete autodiff—we wrote an original scaling benchmark in [`reversible_scaling.py`](reversible_scaling.py) over a coupled nonlinear damped oscillator (`D ∈ {2, 32, 128, 512}`, `B = 256`, `N = 1,000`, `dt = 0.005`, `50` timed AdamW updates after 1 JIT warm-up, zero copied upstream files). Executed on Modal L4 (`16 GiB` RAM, Modal app `ap-t66FLQ7eHJ3ZAHNty8bryF`, controller wall time `2,719.477 s`, recorded billing **`$1.01813686`**), after verifying `(512, float64)` checkpoint-retry resumption (`4/6` points committed before the `1,800 s` boundary, final `2/6` finished cleanly in `568.73 s` on retry).
+
+| Dimension & Precision (`SaveAt(t1=True)`) | Reversible VRAM (MiB) | Recursive-44 VRAM (MiB) | Recursive-1000 VRAM (MiB) | Full / Rev VRAM | Rev / Rec-44 / Rec-Full (`ms/update`) | Speedup vs Rec-44 |
+|---|---:|---:|---:|---:|---|---:|
+| `D=2, float32` | `64.08` | `80.11` | `64.08` | `1.00×` | `150.81 / 353.59 / 90.83` | `2.34×` |
+| `D=32, float32` | `64.22` | `80.22` | `64.22` | `1.00×` | `128.17 / 299.29 / 91.20` | `2.34×` |
+| `D=128, float32` | `65.38` | `81.38` | `129.20` | `1.98×` | `160.87 / 331.89 / 108.31` | `2.06×` |
+| `D=512, float32` | `77.02` | `92.00` | **`529.03`** | **`6.87×`** | `294.30 / 402.25 / 167.84` | `1.37×` |
+| `D=2, float64` | `0.323` | `0.490` | `8.029` | `24.88×` | `515.63 / 524.68 / 269.91` | `1.02×` |
+| `D=32, float64` | `1.070` | `8.300` | `64.300` | **`60.12×`** | `560.73 / 519.03 / 297.93` | **`0.93×`** |
+| `D=128, float64` | `6.000` | `34.502` | `258.514` | `43.09×` | `994.51 / 788.52 / 481.49` | **`0.79×`** |
+| `D=512, float64` | **`46.066`** | `165.048` | **`1,061.048`** | **`23.03×`** (`3.58×` vs 44) | `8,594.66 / 5,699.21 / 3,744.30` | **`0.66×`** |
+
+- **`SaveAt(steps=True)` contrast (`float64`):** Materializing all `1,000` intermediate states eliminates adjoint memory savings—at `D=2`, both `reversible` and `recursive_44` plateau at `20.028` vs `20.029 MiB`; at `D=512`, full trajectory buffers push allocator usage to `4,056.12 MiB` (`reversible`) vs `3,100.11 MiB` (`recursive_44`), with `11.87–11.88 GiB` (`12.75–12.76 GB`) host RSS.
+- **Precision & horizon gradient audit (`N ∈ {8, 100, 500, 1,000}`, `λ = 0.999` vs `jax.lax.scan`):** All `32` audits returned finite gradients (`grad_cosine_similarity >= 0.99999990`), with `float64` staying between `2.19e-16` and `4.09e-15` relative L2 error across all `D` and `N`, whereas `float32` stayed at `1.05e-6–1.01e-5` (`D=2`) and `3.01e-4–5.20e-4` (`D >= 32`). See [`figures/reversible_scaling_vram_runtime.png`](figures/reversible_scaling_vram_runtime.png) ([CSV](figures/reversible_scaling_vram_runtime.csv)) and [`figures/reversible_precision_gradient_drift.png`](figures/reversible_precision_gradient_drift.png) ([CSV](figures/reversible_precision_gradient_drift.csv)).

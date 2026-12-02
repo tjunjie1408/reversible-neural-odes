@@ -170,3 +170,140 @@ def main(sweep: bool = False):
     else:
         check_budget(1)
         run_pair.remote(0, run_id, pilot=True)
+
+
+SCALING_MEMORY_MIB = 16384
+SCALING_BUDGET_USD = 6.0
+SCALING_USD_PER_S = 0.000222 + CPU * 0.0000131 + (SCALING_MEMORY_MIB / 1024) * 0.00000222
+scaling_image = image.add_local_file(
+    ROOT / "reversible_scaling.py", f"{WORKDIR}/reversible_scaling.py", copy=True
+)
+
+
+def _run_scaling_subcommand(args, x64_flag):
+    import os
+
+    env = dict(os.environ, JAX_ENABLE_X64="1" if x64_flag else "0", PYTHONUNBUFFERED="1")
+    subprocess.run(["python", "-u", "reversible_scaling.py", *args], cwd=WORKDIR, env=env, check=True)
+
+
+@app.function(
+    image=scaling_image,
+    gpu=GPU,
+    cpu=CPU,
+    memory=SCALING_MEMORY_MIB,
+    timeout=PAIR_TIMEOUT_S,
+    retries=modal.Retries(max_retries=1, initial_delay=5.0),
+    max_containers=4,
+    block_network=True,
+    volumes={str(OUTPUT): volume},
+)
+def run_scaling_group(run_id: str, dim: int, dtype_name: str) -> dict:
+    import sys
+
+    if WORKDIR not in sys.path:
+        sys.path.insert(0, WORKDIR)
+    from reversible_scaling import METHODS, SAVE_STEPS_CONTRAST_POINTS, SAVE_STEPS_METHODS, grad_tag, point_tag
+
+    start = time.monotonic()
+    volume.reload()
+    points_dir = OUTPUT / run_id / "points"
+    points_dir.mkdir(parents=True, exist_ok=True)
+    x64 = dtype_name == "float64"
+
+    tasks = [("t1", method) for method in METHODS]
+    if (dim, dtype_name) in SAVE_STEPS_CONTRAST_POINTS:
+        tasks.extend(("steps", method) for method in SAVE_STEPS_METHODS)
+
+    try:
+        for save_mode, method in tasks:
+            out_file = points_dir / f"{point_tag(dim, dtype_name, method, save_mode)}.json"
+            if out_file.is_file():
+                continue
+            _run_scaling_subcommand(
+                ["benchmark", "--dim", str(dim), "--dtype", dtype_name, "--method", method, "--save-mode", save_mode, "--out", str(out_file)],
+                x64,
+            )
+            volume.commit()
+
+        grad_file = points_dir / f"{grad_tag(dim, dtype_name)}.json"
+        if not grad_file.is_file():
+            _run_scaling_subcommand(
+                ["grad-audit", "--dim", str(dim), "--dtype", dtype_name, "--out", str(grad_file)],
+                x64,
+            )
+            volume.commit()
+    finally:
+        volume.commit()
+
+    return {"dim": dim, "dtype": dtype_name, "seconds": time.monotonic() - start}
+
+
+@app.function(
+    image=scaling_image,
+    cpu=0.5,
+    memory=512,
+    timeout=SWEEP_TIMEOUT_S,
+    block_network=False,
+    volumes={str(OUTPUT): volume},
+)
+def orchestrate_scaling(run_id: str = "scaling-crossover-v1") -> dict:
+    import math
+    import sys
+
+    if not run_id or run_id in (".", "..") or any(ch in run_id for ch in ("/", "\\")):
+        raise ValueError("run_id must be a single directory name")
+    if WORKDIR not in sys.path:
+        sys.path.insert(0, WORKDIR)
+    from reversible_scaling import DIMS, DTYPES, METHODS, aggregate_scaling, grad_tag, point_tag
+
+    started = time.monotonic()
+    volume.reload()
+    run_dir = OUTPUT / run_id
+    marker = run_dir / "scaling-complete.json"
+    if marker.is_file():
+        return json.loads(marker.read_text(encoding="utf-8"))
+
+    groups = [(dim, dtype_name) for dim in DIMS for dtype_name in DTYPES]
+    pilot_group = (2, "float64")
+    pilot_res = run_scaling_group.remote(run_id, *pilot_group)
+    volume.reload()
+    pilot_s = pilot_res["seconds"]
+
+    # Validate all three primary methods and grad audit on the pilot group.
+    points_dir = run_dir / "points"
+    for method in METHODS:
+        rec = json.loads((points_dir / f"{point_tag(2, 'float64', method, 't1')}.json").read_text(encoding="utf-8"))
+        if rec["status"] != "ok" or not math.isfinite(rec["ms_per_update"]):
+            raise RuntimeError(f"Pilot scaling method failed: {rec}")
+    grad_group = json.loads((points_dir / f"{grad_tag(2, 'float64')}.json").read_text(encoding="utf-8"))
+    if any(not row["finite"] for row in grad_group["records"]):
+        raise RuntimeError(f"Pilot grad audit failed: {grad_group}")
+
+    projected_cost = 1.0 + len(groups) * max(pilot_s * 2.0, pilot_s) * SCALING_USD_PER_S
+    pilot_gate = {
+        "pilot_group": list(pilot_group),
+        "pilot_seconds": pilot_s,
+        "projected_cost_usd": projected_cost,
+        "passed": pilot_s < PAIR_TIMEOUT_S and projected_cost <= SCALING_BUDGET_USD,
+    }
+    print(f"Scaling pilot gate: {pilot_gate}", flush=True)
+    if not pilot_gate["passed"]:
+        raise RuntimeError(f"Scaling pilot gate exceeded envelope: {pilot_gate}")
+
+    remaining = [(run_id, dim, dtype_name) for dim, dtype_name in groups if (dim, dtype_name) != pilot_group]
+    group_results = [pilot_res, *run_scaling_group.starmap(remaining, order_outputs=True)]
+    volume.reload()
+    summary = aggregate_scaling(run_dir)
+    completion = {
+        "run_id": run_id,
+        "orchestrator_call_id": modal.current_function_call_id(),
+        "wall_seconds": time.monotonic() - started,
+        "pilot_gate": pilot_gate,
+        "groups": group_results,
+        "benchmark_points": summary["benchmark_points"],
+        "grad_audit_points": summary["grad_audit_points"],
+    }
+    marker.write_text(json.dumps(completion, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    volume.commit()
+    return completion

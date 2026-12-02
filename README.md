@@ -52,3 +52,9 @@ The cloud controller runs a seed-0 pilot on an L4, checks the time and estimated
 For a standalone pilot, run `modal run modal_app.py`.
 
 The submission manifest remains a draft pending consent, license selection, and trace linkage. See the [formula-to-code audit](NOTES.md) and the [submission manifest](submission.yaml).
+
+## Secondary High-Dimensional Scaling & Precision Crossover Audit (`scaling-crossover-v1`)
+
+An original scaling suite ([`reversible_scaling.py`](reversible_scaling.py), Modal app `ap-t66FLQ7eHJ3ZAHNty8bryF`, `2,719.477 s` wall time, `$1.018` recorded billing, `D ∈ {2, 32, 128, 512}` × `{float32, float64}`) maps the exact memory/compute crossover and horizon gradient parity (`N ∈ {8, 100, 500, 1,000}`):
+- **VRAM vs compute crossover (`SaveAt(t1=True)`):** At `D=512 float64`, `reversible` keeps peak GPU VRAM at **`46.07 MiB`** vs `recursive_44` `165.05 MiB` (`3.58×`) and `recursive_full` `1,061.05 MiB` (`23.03×`), and in `float32` keeps `77.02 MiB` vs `529.03 MiB` (`6.87×`)—whereas `SaveAt(steps=True)` hides those savings behind `3,100–4,056 MiB (3.03–3.96 GiB)` JAX trajectory buffers. On L4, `reversible` beats `recursive_44` in `float32` runtime across all tested `D` (`2.34× -> 1.37×`), but reverses under `float64` recomputation overhead for `D >= 32` (`1.02× -> 0.93× -> 0.79× -> 0.66×`).
+- **Precision parity:** `float64` stays within `2.19e-16–4.09e-15` relative L2 gradient error through `1,000` steps across all dimensions, compared with `1.05e-6–5.20e-4` in `float32`. See [`figures/reversible_scaling_vram_runtime.png`](figures/reversible_scaling_vram_runtime.png) ([CSV](figures/reversible_scaling_vram_runtime.csv)), [`figures/reversible_precision_gradient_drift.png`](figures/reversible_precision_gradient_drift.png) ([CSV](figures/reversible_precision_gradient_drift.csv)), and [NOTES.md](NOTES.md#secondary-high-dimensional-scaling--precision-crossover-audit-scaling-crossover-v1).
