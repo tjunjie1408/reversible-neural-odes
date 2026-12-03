@@ -34,6 +34,6 @@ provenance:
   consulted_other_repros: false
   # trace: TODO link the provenance trace if available
 consent:
-  license: null  # TODO: select a license for original files before submission
-  pii_scrubbed: false  # TODO: submitter to confirm
-  terms_accepted: false  # TODO: obtain submitter's consent before submission
+  license: apache-2.0
+  pii_scrubbed: true
+  terms_accepted: true

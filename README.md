@@ -1,3 +1,15 @@
+---
+title: NeurIPS26 repro 2410.11648
+emoji: 🔬
+colorFrom: blue
+colorTo: indigo
+sdk: static
+license: apache-2.0
+tags:
+  - neurips2026-repro
+  - paper-2410.11648
+---
+
 # Reversible Euler for the white-dwarf Neural ODE
 
 **Verified on NVIDIA L4 for the Table 1 Euler pair**
