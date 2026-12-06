@@ -12,11 +12,6 @@ compute:
   gpu_hours: 0.4575131969444444  # Modal GPU call execution, including the pilot
   job_ids:
     - ap-yJG1Z3fOe7Qf5CT7jtTKUj
-    - fc-01M8RGSQZGDZDW1723EA9FYJRP
-    - fc-01M8RGSW0XN3F8GF8PQFZX75TH
-    - fc-01M8RHM69F3QYZQNZSJQ0CS30X
-    - fc-01M8RJ0N69D6CTKQGZMHH0EY1R
-    - fc-01M8RJD4X8F742RPH9W87C9NDE
 claims:
   - id: 2410.11648/claim-white-dwarf-euler-runtime-checkpoints
     anchor: Section 3.1 and Table 1

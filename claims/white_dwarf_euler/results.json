@@ -56,7 +56,7 @@
       "tolerance": {
         "abs": 5e-06
       },
-      "tolerance_basis": "Half of the last reported digit in Section 3.1.",
+      "tolerance_basis": "Half of the last reported digit in Section 3.1, compared on the three-seed mean (informational; verdict_scope covers runtime and stored states).",
       "mean": 8.659956363862396e-05,
       "sample_sd": 3.155641508665575e-05
     },
@@ -73,7 +73,7 @@
       "tolerance": {
         "abs": 5e-06
       },
-      "tolerance_basis": "Half of the last reported digit in Section 3.1.",
+      "tolerance_basis": "Half of the last reported digit in Section 3.1, compared on the three-seed mean (informational; verdict_scope covers runtime and stored states).",
       "mean": 8.645156216599156e-05,
       "sample_sd": 3.148429346661417e-05
     },
@@ -124,7 +124,7 @@
       "tolerance": {
         "abs": 5e-06
       },
-      "tolerance_basis": "Half of the last reported digit in Section 3.1.",
+      "tolerance_basis": "Half of the last reported digit in Section 3.1, compared on the three-seed mean (informational; verdict_scope covers runtime and stored states).",
       "mean": 8.790507850490382e-05,
       "sample_sd": 3.0579994195939645e-05
     },
@@ -141,7 +141,7 @@
       "tolerance": {
         "abs": 5e-06
       },
-      "tolerance_basis": "Half of the last reported digit in Section 3.1.",
+      "tolerance_basis": "Half of the last reported digit in Section 3.1, compared on the three-seed mean (informational; verdict_scope covers runtime and stored states).",
       "mean": 8.775422622388526e-05,
       "sample_sd": 3.0512809615805253e-05
     },
