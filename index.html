@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reversible Neural ODEs Reproduction (arXiv:2410.11648)</title>
+<title>Reversible Euler for neural ODEs (arXiv:2410.11648)</title>
 <style>
   :root {
     color-scheme: light;
@@ -18,6 +18,12 @@
     --red: #ea4335;
     --orange: #fa7b17;
     --yellow: #fbbc04;
+    --ok-bg: #e6f4ea;
+    --ok-fg: #137333;
+    --warn-bg: #fef7e0;
+    --warn-fg: #b06000;
+    --bad-bg: #fce8e6;
+    --bad-fg: #c5221f;
     --link: #1a73e8;
     --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
   }
@@ -28,8 +34,8 @@
     background: var(--bg);
     color: var(--fg);
     font-family: "Google Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-    font-size: 14px;
-    line-height: 1.55;
+    font-size: 14.5px;
+    line-height: 1.62;
   }
   .g-bar {
     height: 3px;
@@ -37,23 +43,23 @@
     background: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fa7b17 50% 75%, #fbbc04 75% 100%);
   }
   .page {
-    max-width: 1200px;
+    max-width: 1120px;
     margin: 0 auto;
-    padding: 14px 18px 28px;
+    padding: 18px 20px 38px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 16px;
   }
   a { color: var(--link); }
   .hero {
     background: linear-gradient(135deg, #ffffff 0%, #f8faff 62%, #fffbf2 100%);
     border: 1px solid var(--bd);
     border-radius: 14px;
-    padding: 16px 20px;
+    padding: 20px 22px;
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
   }
   .hero-top {
     display: flex;
@@ -74,7 +80,7 @@
     gap: 5px;
     font-size: 11.5px;
     font-weight: 600;
-    padding: 2px 9px;
+    padding: 2px 10px;
     border-radius: 999px;
     border: 1px solid var(--bd);
     background: #ffffff;
@@ -103,15 +109,16 @@
   }
   .hero h1 {
     margin: 0;
-    font-size: 22px;
-    line-height: 1.25;
+    font-size: 24px;
+    line-height: 1.26;
     letter-spacing: -0.015em;
     color: var(--fg);
   }
   .hero-sub {
     margin: 0;
-    color: var(--muted);
-    font-size: 13.5px;
+    color: #3c4043;
+    font-size: 14.5px;
+    max-width: 82ch;
   }
   .nav-bar {
     display: flex;
@@ -174,7 +181,7 @@
     border: 1px solid var(--bd);
     border-top: 3px solid var(--blue);
     border-radius: 12px;
-    padding: 11px 13px;
+    padding: 12px 14px;
     box-shadow: var(--shadow);
     transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
@@ -199,14 +206,14 @@
     font-variant-numeric: tabular-nums;
   }
   .kpi-sub {
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--muted);
   }
   .card {
     background: var(--bg);
     border: 1px solid var(--bd);
     border-radius: 12px;
-    padding: 14px 18px;
+    padding: 18px 22px;
     box-shadow: var(--shadow);
   }
   .section-head {
@@ -215,17 +222,221 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
   }
-  .section-head h2 {
+  .section-head h2, .article-sec h2 {
     margin: 0;
-    font-size: 16px;
+    font-size: 17.5px;
     font-weight: 700;
     letter-spacing: -0.01em;
+    color: var(--fg);
+  }
+  .article-sec h2 {
+    margin-bottom: 10px;
+  }
+  .article-sec h3 {
+    margin: 16px 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .article-prose p {
+    margin: 0 0 12px;
+    font-size: 15px;
+    line-height: 1.66;
+    color: var(--fg);
+    max-width: 82ch;
+  }
+  .article-prose p:last-child {
+    margin-bottom: 0;
+  }
+  .article-prose ul {
+    margin: 6px 0 12px;
+    padding-left: 20px;
+    max-width: 82ch;
+  }
+  .article-prose li {
+    margin: 5px 0;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .callout-note {
+    margin: 12px 0;
+    padding: 11px 14px;
+    background: #f8faff;
+    border-left: 3px solid var(--blue);
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    color: #3c4043;
+    max-width: 82ch;
   }
   .hint {
     font-size: 12px;
     color: var(--muted);
+  }
+  .val-pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .val-ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .val-warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .val-bad { background: var(--bad-bg); color: var(--bad-fg); }
+  .glance-table th {
+    width: 195px;
+    background: #f8faff;
+    color: #3c4043;
+    font-weight: 600;
+  }
+  .table-scroll {
+    overflow-x: auto;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 4px 0 0;
+    font-size: 13px;
+  }
+  td, th {
+    border: 1px solid var(--bd);
+    padding: 7px 11px;
+    text-align: left;
+    vertical-align: top;
+    font-variant-numeric: tabular-nums;
+  }
+  th {
+    background: #f8faff;
+    color: #3c4043;
+    font-weight: 700;
+  }
+  tbody tr:nth-child(even) {
+    background: var(--surface);
+  }
+  tbody tr:hover {
+    background: #f1f6fe;
+  }
+  .fig-inline {
+    margin: 14px 0 4px;
+    background: var(--surface);
+    border: 1px solid var(--bd);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fig-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  @media (max-width: 780px) {
+    .fig-pair { grid-template-columns: minmax(0, 1fr); }
+  }
+  .fig-pair .fig-inline {
+    margin: 0;
+  }
+  .fig-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .fig-title-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fig-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: #ffffff;
+    background: var(--blue);
+  }
+  .fig-num.n-red { background: var(--red); }
+  .fig-num.n-orange { background: var(--orange); }
+  .fig-num.n-yellow { background: var(--yellow); color: #202124; }
+  .fig-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--fg);
+  }
+  .fig-csv {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .fig-btn {
+    appearance: none;
+    border: 1px solid var(--bd);
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 8px;
+    cursor: zoom-in;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    transition: border-color 150ms ease;
+  }
+  .fig-btn:hover {
+    border-color: var(--blue);
+  }
+  .fig-btn img {
+    max-width: 100%;
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 4px;
+    background: #ffffff;
+  }
+  figcaption {
+    color: #3c4043;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .appendix-details {
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+    padding: 14px 20px;
+  }
+  .appendix-details > summary {
+    cursor: pointer;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--fg);
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .appendix-details > summary::-webkit-details-marker {
+    display: none;
+  }
+  .appendix-details[open] > summary {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--bd);
   }
   .claim {
     border: 1px solid var(--bd);
@@ -248,130 +459,10 @@
   .claim p {
     margin: 6px 0 10px;
   }
-  .table-scroll {
-    overflow-x: auto;
-    margin: 6px 0 12px;
-  }
-  table {
-    border-collapse: collapse;
-    width: 100%;
-    margin: 0;
-    font-size: 13px;
-  }
-  td, th {
-    border: 1px solid var(--bd);
-    padding: 6px 10px;
-    text-align: left;
-    vertical-align: top;
-    font-variant-numeric: tabular-nums;
-  }
-  th {
-    background: #f8faff;
-    color: #3c4043;
-    font-weight: 700;
-  }
-  tbody tr:nth-child(even) {
-    background: var(--surface);
-  }
-  tbody tr:hover {
-    background: #f1f6fe;
-  }
-  .gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  @media (max-width: 760px) {
-    .gallery-grid { grid-template-columns: minmax(0, 1fr); }
-  }
-  .fig-card {
-    margin: 0;
-    background: var(--surface);
-    border: 1px solid var(--bd);
-    border-radius: 10px;
-    padding: 10px 12px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
-  }
-  .fig-card.fig-wide {
-    grid-column: 1 / -1;
-  }
-  .fig-card:hover {
-    border-color: var(--blue-soft);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.06);
-  }
-  .fig-title-row {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .fig-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    height: 20px;
-    padding: 0 6px;
-    border-radius: 6px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
-    font-weight: 700;
-    color: #ffffff;
-    background: var(--blue);
-  }
-  .fig-num.n-red { background: var(--red); }
-  .fig-num.n-orange { background: var(--orange); }
-  .fig-num.n-yellow { background: var(--yellow); color: #202124; }
-  .fig-name {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--fg);
-  }
-  .fig-btn {
-    appearance: none;
-    border: 1px solid var(--bd);
-    background: #ffffff;
-    border-radius: 8px;
-    padding: 6px;
-    cursor: zoom-in;
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    transition: border-color 150ms ease;
-  }
-  .fig-btn:hover {
-    border-color: var(--blue);
-  }
-  .fig-btn img {
-    max-width: 100%;
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 5px;
-    background: #ffffff;
-  }
-  .fig-card.fig-wide .fig-btn img {
-    max-width: 1080px;
-    margin: 0 auto;
-  }
-  .fig-card.fig-scaling .fig-btn img {
-    max-width: 780px;
-    margin: 0 auto;
-  }
-  figcaption {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.45;
-  }
   .article-head {
     border-bottom: 1px solid var(--bd);
     padding-bottom: 10px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
   }
   .article-title-group {
     display: flex;
@@ -428,24 +519,34 @@
   }
   .readme-body h1 {
     margin: 0 0 8px;
-    font-size: 19px;
+    font-size: 18px;
     border-bottom: 1px solid var(--bd);
     padding-bottom: 6px;
   }
   .readme-body h2 {
-    margin: 18px 0 6px;
+    margin: 18px 0 7px;
     font-size: 15.5px;
     color: var(--fg);
   }
   .readme-body h3 {
-    margin: 13px 0 5px;
-    font-size: 14px;
+    margin: 14px 0 5px;
+    font-size: 14.5px;
   }
   .readme-body p, .readme-body ul, .readme-body ol {
-    margin: 6px 0 10px;
+    margin: 6px 0 11px;
   }
   .readme-body li {
     margin: 3px 0;
+  }
+  .math-block {
+    margin: 10px 0 14px;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--bd);
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    overflow-x: auto;
   }
   .md-hr {
     border: 0;
@@ -470,7 +571,7 @@
     padding: 1px 5px;
     border-radius: 4px;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.9em;
+    font-size: 0.89em;
   }
   pre {
     overflow-x: auto;
@@ -547,116 +648,266 @@
         <span class="pill pill-mono">arXiv:2410.11648</span>
         <span class="pill pill-orange">Section 3.1 · Table 1</span>
       </div>
-      <span class="pill pill-verified">VERIFIED · Reduced Scale · L4</span>
+      <span class="pill pill-verified">VERIFIED · Reduced Scale · NVIDIA L4</span>
     </div>
-    <h1>Reversible Euler Neural ODEs</h1>
-    <p class="hero-sub">Three-seed NVIDIA L4 reproduction of the White Dwarf Table 1 Euler benchmark (3.18× speedup, 2 vs 44 states) plus a 60-run scaling and TF32/FP32/FP64 precision audit up to D=512.</p>
-    <nav class="nav-bar" aria-label="Evidence">
+    <h1>When do reversible Euler adjoints save time and GPU memory, and how accurate are their gradients?</h1>
+    <p class="hero-sub">On NVIDIA L4, reversible Euler trained the white-dwarf neural ODE 3.181× faster than recursive checkpointing with 44 states. A separate oscillator benchmark found that the advantage in runtime and memory depended on state dimension, saved outputs, and arithmetic precision.</p>
+    <nav class="nav-bar" aria-label="Evidence links">
       <a class="btn-primary" href="https://huggingface.co/spaces/tjunjie1408/neurips26-explainer-2410.11648" target="_blank" rel="noopener">Interactive Explainer ↗</a>
       <a class="nav-chip" href="https://huggingface.co/datasets/tjunjie1408/neurips26-repro-2410.11648-reversible-odes" target="_blank" rel="noopener">Open Artifact Dataset ↗</a>
-      <a class="nav-chip" href="PAPER_REPORT.md" data-doc="PAPER_REPORT.md">Paper report</a>
-      <a class="nav-chip" href="NOTES.md" data-doc="NOTES.md">Audit notes</a>
+      <a class="nav-chip" href="https://arxiv.org/html/2410.11648v2#S3.SS1" target="_blank" rel="noopener">arXiv paper ↗</a>
+      <a class="nav-chip" href="https://github.com/sammccallum/reversible-solvers/tree/344f914399ed4cd4d823d18e0a12d67ba5a75c88" target="_blank" rel="noopener">Upstream code ↗</a>
+      <a class="nav-chip" href="#article-card">Full reports ↓</a>
+      <a class="nav-chip" href="#manifest-details">Raw manifest ↓</a>
       <a class="nav-chip" href="submission.yaml">submission.yaml</a>
       <a class="nav-chip" href="claims/white_dwarf_euler/results.json">results.json</a>
-      <a class="nav-chip" href="figures/white_dwarf_runtime_vs_states.csv">Runtime CSV</a>
-      <a class="nav-chip" href="figures/reversible_scaling_vram_runtime.csv">Scaling CSV</a>
-      <a class="nav-chip" href="figures/reversible_precision_gradient_drift.csv">Precision CSV</a>
     </nav>
   </header>
 
   <section class="kpi-strip" aria-label="Key reproduced metrics">
     <div class="kpi-card">
-      <div class="kpi-label">Mean Paired Speedup</div>
-      <div class="kpi-value">3.18 ± 0.03×</div>
-      <div class="kpi-sub">92.96 s vs 295.72 s · within Table 1 SD</div>
+      <div class="kpi-label">White-dwarf paired speedup</div>
+      <div class="kpi-value">3.181 ± 0.034×</div>
+      <div class="kpi-sub">Mean ± sample SD across three seeds</div>
     </div>
     <div class="kpi-card k-red">
-      <div class="kpi-label">Stored Solver States</div>
+      <div class="kpi-label">White-dwarf stored solver states</div>
       <div class="kpi-value">2 vs 44</div>
-      <div class="kpi-sub">22× state cut · MSE 8.65e−5 vs 8.78e−5</div>
+      <div class="kpi-sub">22× fewer states for reversible Euler</div>
     </div>
     <div class="kpi-card k-orange">
-      <div class="kpi-label">D=512 FP64 Memory Cut</div>
-      <div class="kpi-value">23.03×</div>
-      <div class="kpi-sub">46.07 vs 1,061 MiB full · 3.58× vs 44 ckpt</div>
+      <div class="kpi-label">FP64 allocator peak at D = 512</div>
+      <div class="kpi-value">46.066 MiB</div>
+      <div class="kpi-sub">Terminal-only output · 165.048 MiB with 44 checkpoints</div>
     </div>
     <div class="kpi-card k-yellow">
-      <div class="kpi-label">L4 TF32 vs IEEE FP32</div>
-      <div class="kpi-value">5.2e−4 → 2.0e−7</div>
-      <div class="kpi-sub">D=512, 8 steps · FP64 stays ≤4.1e−15</div>
+      <div class="kpi-label">Relative gradient error at D = 512</div>
+      <div class="kpi-value">5.20e-4 → 2.05e-7</div>
+      <div class="kpi-sub">Default TF32 to IEEE FP32 matmuls at 8 steps</div>
     </div>
   </section>
 
-  <section class="card" aria-labelledby="claims-heading">
+  <section class="card article-sec article-prose" aria-labelledby="glance-heading">
     <div class="section-head">
-      <h2 id="claims-heading">Claim &amp; Measured Quantities</h2>
-      <span class="hint">Loaded live from submission.yaml &amp; results.json</span>
+      <h2 id="glance-heading">At a glance</h2>
     </div>
-    <div id="claims" aria-live="polite"></div>
+    <div class="table-scroll">
+      <table class="glance-table">
+        <tbody>
+          <tr>
+            <th scope="row">Claim tested</th>
+            <td>Section 3.1 and Table 1 compare white-dwarf training time and stored solver states for reversible Euler and 44-checkpoint recursive Euler.</td>
+          </tr>
+          <tr>
+            <th scope="row">Verdict</th>
+            <td><span class="val-pill val-ok">Verified at reduced scale</span> Both mean runtimes fell within one reported Table 1 standard deviation. The replay matched the 2 and 44 stored-state counts.</td>
+          </tr>
+          <tr>
+            <th scope="row">White-dwarf replay</th>
+            <td>Three paired float64 fits on NVIDIA L4, using seeds 0, 1, and 2. Each fit ran one warm-up update and 1,000 synchronized timed updates.</td>
+          </tr>
+          <tr>
+            <th scope="row">Scaling and precision</th>
+            <td>A separate oscillator sweep covered D = 2, 32, 128, and 512. It comprised 28 training benchmarks and 32 gradient comparisons, followed by 16 IEEE FP32 gradient comparisons.</td>
+          </tr>
+          <tr>
+            <th scope="row">GPU execution</th>
+            <td>Modal recorded 1,225.849412 s for the three fresh white-dwarf pairs and 0.457513 GPU-hours including the pilot.</td>
+          </tr>
+          <tr>
+            <th scope="row">Evidence and replay</th>
+            <td><a href="PAPER_REPORT.md" data-doc="PAPER_REPORT.md">Paper report</a> · <a href="NOTES.md" data-doc="NOTES.md">Audit notes</a> · <a href="#sec-limits-heading">Offline commands</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>In short</h3>
+    <p>McCallum and Foster's reversible adjoint reconstructs earlier states from two coupled solver states during backpropagation. Recursive checkpointing instead saves selected states and reruns parts of the forward solve.</p>
+    <p>Reversible Euler averaged 92.957 s for 1,000 timed white-dwarf updates, compared with 295.723 s for recursive Euler. The reversible fit retained fewer solver states, yet its measured GPU allocator peak was 4.7% higher.</p>
+    <p>At D = 512 in FP64, reversible Euler used 3.58× less allocator memory than 44 checkpoints when both saved only the final state. Reversible updates took longer. A separate gradient comparison found much smaller short-horizon error when IEEE FP32 matmuls replaced TF32.</p>
   </section>
 
-  <section class="card" aria-labelledby="figures-heading">
+  <section class="card article-sec" aria-labelledby="findings-heading">
     <div class="section-head">
-      <h2 id="figures-heading">Reproduced Figures</h2>
-      <span class="hint">Click any plot to enlarge</span>
+      <h2 id="findings-heading">Findings in plain words</h2>
     </div>
-    <div class="gallery-grid">
-      <figure class="fig-card">
-        <div class="fig-title-row">
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Question</th>
+            <th scope="col">Reference</th>
+            <th scope="col">What we measured</th>
+            <th scope="col">What the result tells us</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">How long did training take?</th>
+            <td>Table 1 reports 1.5 ± 0.3 min for reversible Euler and 5.2 ± 0.7 min with 44 checkpoints.</td>
+            <td>92.957 ± 0.713 s and 295.723 ± 0.985 s, respectively.</td>
+            <td>Reversible Euler was faster in all three pairs. The timed loop excluded the first update and compilation.</td>
+          </tr>
+          <tr>
+            <th scope="row">How many states did each method retain?</th>
+            <td>Two reversible states and 44 recursive checkpoints.</td>
+            <td>Two vs 44 states. Peak JAX GPU allocator usage was 108,032 B vs 103,168 B.</td>
+            <td>Reversible Euler retained 22× fewer solver states in the white-dwarf replay. The GPU allocator measured a slightly larger peak.</td>
+          </tr>
+          <tr>
+            <th scope="row">How close were the final losses?</th>
+            <td>Section 3.1 reports a mean near 9 × 10⁻⁵.</td>
+            <td>Mean final MSE after the last update was 8.645 × 10⁻⁵ vs 8.775 × 10⁻⁵.</td>
+            <td>Both means were within 5 × 10⁻⁶ of the paper's reference. Each solver generated its own target trajectory.</td>
+          </tr>
+          <tr>
+            <th scope="row">Did the speed advantage hold as dimension grew?</th>
+            <td>Separate oscillator comparison against 44 checkpoints, saving only the final state.</td>
+            <td>Reversible FP32 was faster at every tested dimension. In FP64 the speed advantage reversed at D = 32.</td>
+            <td>At D = 512 in FP64, the reversible allocator peak was 3.58× lower, and updates took 8.59 s vs 5.70 s.</td>
+          </tr>
+          <tr>
+            <th scope="row">How much did reconstruction change the gradient?</th>
+            <td>Direct differentiation through the same coupled steps at the same precision.</td>
+            <td>At D = 32 to 512 and 8 steps, relative L₂ error was on the order of 10⁻⁴ under TF32 and about 2 × 10⁻⁷ under IEEE FP32.</td>
+            <td>IEEE FP32 error grew with the horizon. FP64 error stayed at or below 4.09 × 10⁻¹⁵ across the grid.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card article-sec article-prose" aria-labelledby="sec-runtime-heading">
+    <h2 id="sec-runtime-heading">Reversible Euler trained faster with fewer stored states</h2>
+    <p>Each white-dwarf fit used a two-dimensional state, step size 0.005, and horizon T = 5. The reversible solver coupled its two states with λ = 0.999.</p>
+    <p>Timed training took 92.957 ± 0.713 s with reversible Euler and 295.723 ± 0.985 s with 44 checkpoints. The first synchronized update, including JIT compilation, took 1.775 ± 0.032 s and 3.156 ± 0.051 s, respectively. Values are means ± sample SD across the three fresh pairs.</p>
+    <p>Both methods saved the full trajectory for the loss, and peak host RSS across the six fits ranged from 1.05 to 1.07 GiB. The JAX allocator peak measures device bytes in use, including buffers beyond the retained solver states.</p>
+
+    <figure class="fig-inline">
+      <div class="fig-title-row">
+        <div class="fig-title-left">
           <span class="fig-num">01</span>
-          <span class="fig-name">White Dwarf Runtime vs Saved States</span>
+          <span class="fig-name">White-dwarf runtime and stored states</span>
         </div>
-        <button class="fig-btn" type="button" data-zoom="figures/white_dwarf_runtime_vs_states.png" data-caption="White dwarf Table 1 timed training across three L4 pairs (3.18x mean speedup, 2 vs 44 states).">
-          <img src="figures/white_dwarf_runtime_vs_states.png" alt="White dwarf timed training duration versus saved solver states">
-        </button>
-        <figcaption>White dwarf Table 1 timed training across three L4 pairs (3.18× mean speedup, 2 vs 44 states).</figcaption>
-      </figure>
-      <figure class="fig-card">
-        <div class="fig-title-row">
-          <span class="fig-num n-red">02</span>
-          <span class="fig-name">Timed Training Loss Curves (1,000 Updates)</span>
+        <div class="fig-csv">
+          <a href="figures/white_dwarf_runtime_vs_states.csv">Runtime CSV</a>
         </div>
-        <button class="fig-btn" type="button" data-zoom="figures/white_dwarf_loss_comparison.png" data-caption="Timed pre-update training loss progression across 1,000 updates (reversible vs recursive Euler).">
-          <img src="figures/white_dwarf_loss_comparison.png" alt="White dwarf training loss curves for reversible and recursive Euler" loading="lazy">
-        </button>
-        <figcaption>Timed pre-update training loss progression across 1,000 updates for seeds 0, 1, and 2.</figcaption>
-      </figure>
-      <figure class="fig-card fig-wide fig-scaling">
-        <div class="fig-title-row">
-          <span class="fig-num n-orange">03</span>
-          <span class="fig-name">Memory &amp; Update-Time Scaling Crossover (D ≤ 512)</span>
-        </div>
-        <button class="fig-btn" type="button" data-zoom="figures/reversible_scaling_vram_runtime.png" data-caption="Memory-compute scaling crossover up to state dimension D=512 (23.03x FP64 VRAM savings).">
-          <img src="figures/reversible_scaling_vram_runtime.png" alt="Peak VRAM and update-time scaling up to dimension 512" loading="lazy">
-        </button>
-        <figcaption>Memory-compute scaling crossover up to state dimension D=512 (23.03× FP64 allocator VRAM savings under terminal save).</figcaption>
-      </figure>
-      <figure class="fig-card fig-wide">
-        <div class="fig-title-row">
-          <span class="fig-num n-yellow">04</span>
-          <span class="fig-name">L4 Precision Audit: Default TF32 vs IEEE FP32 vs FP64</span>
-        </div>
-        <button class="fig-btn" type="button" data-zoom="figures/reversible_precision_gradient_drift.png" data-caption="NVIDIA L4 gradient audit isolating default TF32 rounding versus IEEE FP32 and FP64 across horizons.">
-          <img src="figures/reversible_precision_gradient_drift.png" alt="Gradient drift under FP64, IEEE FP32, and default TF32 on L4" loading="lazy">
-        </button>
-        <figcaption>NVIDIA L4 gradient audit isolating default TF32 rounding versus IEEE FP32 (highest) and FP64.</figcaption>
-      </figure>
-    </div>
+      </div>
+      <button class="fig-btn" type="button" data-zoom="figures/white_dwarf_runtime_vs_states.png" data-caption="Figure 1. Timed training across three L4 pairs and the two solver state counts.">
+        <img src="figures/white_dwarf_runtime_vs_states.png" alt="Reversible Euler runs faster across all three seeds and retains two states versus 44 checkpoints.">
+      </button>
+      <figcaption><strong>Figure 1.</strong> Paired runtimes exclude the first update. The stored-state panel counts adjoint states and checkpoints.</figcaption>
+    </figure>
   </section>
+
+  <section class="card article-sec article-prose" aria-labelledby="sec-loss-heading">
+    <h2 id="sec-loss-heading">Both methods reached similar losses on their own targets</h2>
+    <p>Mean final MSE was 8.645 × 10⁻⁵ for reversible Euler and 8.775 × 10⁻⁵ for recursive Euler. Each method generated its own target trajectory. The loss gap therefore combines training and target discretization effects.</p>
+    <p>The upstream logs record the lowest loss before a timed optimizer update. The audit records that minimum and reevaluates the model after the final update. All six pre-update minima match the bundled Euler logs to the eight printed decimal places.</p>
+
+    <figure class="fig-inline">
+      <div class="fig-title-row">
+        <div class="fig-title-left">
+          <span class="fig-num n-red">02</span>
+          <span class="fig-name">Training loss and final MSE</span>
+        </div>
+        <div class="fig-csv">
+          <a href="figures/white_dwarf_loss_comparison.csv">Loss CSV</a>
+        </div>
+      </div>
+      <button class="fig-btn" type="button" data-zoom="figures/white_dwarf_loss_comparison.png" data-caption="Figure 2. White-dwarf loss by update count, with best pre-update and final post-update MSE.">
+        <img src="figures/white_dwarf_loss_comparison.png" alt="White-dwarf loss curves and endpoint MSE for both Euler methods across seeds 0, 1, and 2." loading="lazy">
+      </button>
+      <figcaption><strong>Figure 2.</strong> The learning curves use recorded pre-update MSE. The endpoints distinguish the smallest timed pre-update loss from the loss after the final update.</figcaption>
+    </figure>
+  </section>
+
+  <section class="card article-sec article-prose" aria-labelledby="sec-scaling-heading">
+    <h2 id="sec-scaling-heading">Saved outputs and precision shift the memory and runtime trade-off</h2>
+    <p>The 60-run oscillator sweep covered dimensions up to D = 512 using one run per setting with seed 0. The 28 training benchmarks used batch size 256, 1,000 solver steps, and 50 timed optimizer updates after warm-up.</p>
+    <p>At D = 512 in FP64 with terminal-only output, reversible Euler used 46.066 MiB at the JAX allocator peak. The 44-checkpoint and 1,000-checkpoint baselines used 165.048 and 1,061.048 MiB, respectively. Saving every output step instead raised the peak to 4,056.12 MiB for reversible Euler and 3,100.11 MiB with 44 checkpoints.</p>
+    <p>With terminal-only output in float32, the reversible speedup over 44 checkpoints narrowed from 2.34× at D = 2 to 1.37× at D = 512. In FP64 it was 1.02× at D = 2 and 0.93× at D = 32. At D = 512 the reversible update took 8.59 s compared with 5.70 s for 44 checkpoints. Full checkpoint storage gave the fastest terminal-only updates at every tested dimension in both precisions.</p>
+
+    <figure class="fig-inline">
+      <div class="fig-title-row">
+        <div class="fig-title-left">
+          <span class="fig-num n-orange">03</span>
+          <span class="fig-name">Oscillator scaling through D = 512</span>
+        </div>
+        <div class="fig-csv">
+          <a href="figures/reversible_scaling_vram_runtime.csv">Scaling CSV</a>
+        </div>
+      </div>
+      <button class="fig-btn" type="button" data-zoom="figures/reversible_scaling_vram_runtime.png" data-caption="Figure 3. JAX GPU allocator peaks and per-update times by state dimension, precision, and output mode.">
+        <img src="figures/reversible_scaling_vram_runtime.png" alt="NVIDIA L4 allocator peaks and update times for reversible Euler, 44 checkpoints, and full checkpoint storage." loading="lazy">
+      </button>
+      <figcaption><strong>Figure 3.</strong> With terminal-only output at D = 512 in FP64, full checkpoint storage reached 23.03× the reversible allocator peak. When both solvers saved every step, 44 checkpoints had the smaller allocator peak.</figcaption>
+    </figure>
+  </section>
+
+  <section class="card article-sec article-prose" aria-labelledby="sec-precision-heading">
+    <h2 id="sec-precision-heading">TF32 raised short-horizon gradient error</h2>
+    <p>The precision audit compared reconstructed gradients with direct differentiation through the same coupled Euler steps at the same precision. All 48 comparisons returned finite gradients across 8, 100, 500, and 1,000 steps.</p>
+    <p>At D = 32 to 512 after eight steps, the default TF32 matmul path gave relative L₂ error of 3.01 × 10⁻⁴ to 5.20 × 10⁻⁴. Requesting IEEE FP32 matmuls reduced the range to 1.96 × 10⁻⁷ to 2.05 × 10⁻⁷. The precision-controlled rerun supports TF32 as the source of the larger short-horizon error.</p>
+    <p>After 1,000 steps in those same dimensions, IEEE FP32 error reached 9.73 × 10⁻⁶ to 1.73 × 10⁻⁵. FP64 error ranged from 2.19 × 10⁻¹⁶ to 4.09 × 10⁻¹⁵ across all tested dimensions and horizons.</p>
+
+    <figure class="fig-inline">
+      <div class="fig-title-row">
+        <div class="fig-title-left">
+          <span class="fig-num n-yellow">04</span>
+          <span class="fig-name">Gradient drift by precision and horizon</span>
+        </div>
+        <div class="fig-csv">
+          <a href="figures/reversible_precision_gradient_drift.csv">Precision CSV</a>
+        </div>
+      </div>
+      <button class="fig-btn" type="button" data-zoom="figures/reversible_precision_gradient_drift.png" data-caption="Figure 4. Relative gradient error for default TF32, IEEE FP32, and FP64 on NVIDIA L4.">
+        <img src="figures/reversible_precision_gradient_drift.png" alt="Relative gradient error versus solver steps for three precision modes, grouped by state dimension." loading="lazy">
+      </button>
+      <figcaption><strong>Figure 4.</strong> The 16 added IEEE FP32 comparisons use JAX's highest matmul precision. Each precision path uses its own directly differentiated reference.</figcaption>
+    </figure>
+  </section>
+
+  <section class="card article-sec article-prose" aria-labelledby="sec-limits-heading">
+    <h2 id="sec-limits-heading">Limits, scope, and offline reproduction</h2>
+    <p>The reduced-scale verdict covers runtime and stored solver states for the white-dwarf Euler pair on L4. Other checkpoint counts and solvers in Table 1 remain outside this replay. The oscillator measurements use a separate task and one seed per setting.</p>
+    <p>The pinned experiment repository has no license file. Fetch its source at setup time with <code>data/fetch.sh</code> and keep the fetched checkout local.</p>
+    <h3>Set up with network access</h3>
+    <p>Use Bash, Git, and Python 3.12 from the repository root in an active virtual environment. Use the CUDA install on Linux with a supported NVIDIA driver for GPU timing.</p>
+    <pre><code class="language-bash">python -m pip install -r env/requirements.txt pytest
+# On Linux/NVIDIA, use this install command for CUDA instead.
+# python -m pip install -r env/requirements.txt 'jax[cuda12]==0.4.38' pytest
+bash data/fetch.sh</code></pre>
+    <h3>Run offline</h3>
+    <pre><code class="language-bash">python -m pytest -q tests
+JAX_PLATFORMS=cpu bash claims/white_dwarf_euler/run.sh --audit-only
+set -o pipefail
+mkdir -p outputs &amp;&amp; bash claims/white_dwarf_euler/run.sh --memory 2&gt;&amp;1 | tee outputs/paired.log</code></pre>
+    <p>Set <code>JAX_PLATFORMS=cuda</code> to require a GPU for the paired fit. With Matplotlib installed during setup, run <code>python plot_reversible_scaling.py</code> offline to rebuild both oscillator figures from their CSVs. <a href="README.md" data-doc="README.md">Repository README</a></p>
+  </section>
+
+  <details id="manifest-details" class="appendix-details">
+    <summary>
+      <span>Appendix A · Claim manifest and measured quantities</span>
+      <span class="hint">Loaded live from submission.yaml and results.json</span>
+    </summary>
+    <div id="claims" aria-live="polite"></div>
+  </details>
 
   <section class="card" id="article-card" aria-labelledby="logbook-heading">
     <div class="section-head article-head">
       <div class="article-title-group">
-        <h2 id="logbook-heading">Articles &amp; Audit Notes</h2>
+        <h2 id="logbook-heading">Appendix B · Full reports and audit notes</h2>
         <div class="doc-tabs" role="tablist" aria-label="Reproduction documents">
-          <button class="doc-tab active" type="button" role="tab" aria-selected="true" data-doc-tab="README.md">Overview (README.md)</button>
-          <button class="doc-tab" type="button" role="tab" aria-selected="false" data-doc-tab="PAPER_REPORT.md">Paper Report (PAPER_REPORT.md)</button>
-          <button class="doc-tab" type="button" role="tab" aria-selected="false" data-doc-tab="NOTES.md">Audit Notes (NOTES.md)</button>
+          <button class="doc-tab active" type="button" role="tab" aria-selected="true" data-doc-tab="PAPER_REPORT.md">Paper report</button>
+          <button class="doc-tab" type="button" role="tab" aria-selected="false" data-doc-tab="NOTES.md">Audit notes</button>
+          <button class="doc-tab" type="button" role="tab" aria-selected="false" data-doc-tab="README.md">Repository README</button>
         </div>
       </div>
-      <a class="raw-doc-link" id="raw-doc-link" href="README.md" target="_blank" rel="noopener">Raw README.md ↗</a>
+      <a class="raw-doc-link" id="raw-doc-link" href="PAPER_REPORT.md" target="_blank" rel="noopener">Raw PAPER_REPORT.md ↗</a>
     </div>
-    <div id="readme" class="readme-body">Loading article…</div>
+    <div id="readme" class="readme-body">Loading report…</div>
   </section>
 </main>
 <script>
@@ -667,7 +918,68 @@ const HR_LINE = /^\s*([-*_])(?:\s*\1){2,}\s*$/;
 const QUOTE_LINE = /^\s*>\s?(.*)$/;
 const TABLE_SEP = /^\s*\|?\s*:?-{2,}:?(?:\s*\|\s*:?-{2,}:?)+\s*\|?\s*$/;
 const INLINE = /`([^`]+)`|\*\*(.+?)\*\*|\[([^\]]+)\]\(([^()\s]+)\)|\*(?!\s)([^*]+?)\*|_(?!\s)([^_]+?)_(?!\w)/g;
-const DOC_FILES = new Set(["README.md", "PAPER_REPORT.md", "NOTES.md"]);
+const DOC_FILES = new Set(["PAPER_REPORT.md", "NOTES.md", "README.md"]);
+
+const SUP_MAP = {
+  "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹",
+  "+": "⁺", "-": "⁻", "=": "⁼", "(": "⁽", ")": "⁾", "T": "ᵀ", "i": "ⁱ", "n": "ⁿ",
+};
+const SUB_MAP = {
+  "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉",
+  "+": "₊", "-": "₋", "=": "₌", "(": "₍", ")": "₎", "a": "ₐ", "e": "ₑ", "i": "ᵢ", "j": "ⱼ",
+  "h": "ₕ", "k": "ₖ", "n": "ₙ", "o": "ₒ", "p": "ₚ", "r": "ᵣ", "s": "ₛ", "t": "ₜ", "u": "ᵤ", "x": "ₓ",
+};
+const toSup = s => [...s].every(c => SUP_MAP[c]) ? [...s].map(c => SUP_MAP[c]).join("") : `^(${s})`;
+const toSub = s => [...s].every(c => SUB_MAP[c]) ? [...s].map(c => SUB_MAP[c]).join("") : `_${s}`;
+
+function texToUnicode(expr) {
+  let out = expr.trim();
+  out = out.replace(/\\begin\{[pb]?matrix\}([\s\S]*?)\\end\{[pb]?matrix\}/g, (_, body) =>
+    "[" + body.trim().split(/\\\\/).map(r => r.trim().split(/\s*&\s*/).join(", ")).join("; ") + "]"
+  );
+  for (let pass = 0; pass < 3; pass++) {
+    out = out.replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
+    out = out.replace(/\\(?:operatorname|mathrm|text|mathbf|mathcal)\{([^{}]+)\}/g, "$1");
+  }
+  out = out.replace(/\\dot\{([A-Za-z])\}/g, "$1\u0307");
+  out = out.replace(/\\hat(?:\{([A-Za-z\\]+)\}|\s+([A-Za-z\\]+))/g, (_, a, b) => `${a || b}\u0302`);
+  out = out.replace(/\\bar(?:\{([A-Za-z]+)\}|\s+([A-Za-z]+))/g, (_, a, b) => `${a || b}\u0304`);
+  const SYM = [
+    [/\\alpha(?![A-Za-z])/g, "α"], [/\\beta(?![A-Za-z])/g, "β"], [/\\gamma(?![A-Za-z])/g, "γ"], [/\\delta(?![A-Za-z])/g, "δ"],
+    [/\\(?:varepsilon|epsilon)(?![A-Za-z])/g, "ε"], [/\\eta(?![A-Za-z])/g, "η"], [/\\theta(?![A-Za-z])/g, "θ"], [/\\lambda(?![A-Za-z])/g, "λ"],
+    [/\\mu(?![A-Za-z])/g, "μ"], [/\\nu(?![A-Za-z])/g, "ν"], [/\\pi(?![A-Za-z])/g, "π"], [/\\rho(?![A-Za-z])/g, "ρ"],
+    [/\\sigma(?![A-Za-z])/g, "σ"], [/\\tau(?![A-Za-z])/g, "τ"], [/\\(?:varphi|phi)(?![A-Za-z])/g, "φ"], [/\\psi(?![A-Za-z])/g, "ψ"],
+    [/\\omega(?![A-Za-z])/g, "ω"], [/\\Gamma(?![A-Za-z])/g, "Γ"], [/\\Delta(?![A-Za-z])/g, "Δ"], [/\\Theta(?![A-Za-z])/g, "Θ"],
+    [/\\Lambda(?![A-Za-z])/g, "Λ"], [/\\Sigma(?![A-Za-z])/g, "Σ"], [/\\Omega(?![A-Za-z])/g, "Ω"], [/\\Psi(?![A-Za-z])/g, "Ψ"],
+    [/\\infty(?![A-Za-z])/g, "∞"], [/\\partial(?![A-Za-z])/g, "∂"], [/\\nabla(?![A-Za-z])/g, "∇"],
+    [/\\(?:to|rightarrow)(?![A-Za-z])/g, "→"], [/\\leftarrow(?![A-Za-z])/g, "←"], [/\\leftrightarrow(?![A-Za-z])/g, "↔"],
+    [/\\(?:leq|le)(?![A-Za-z])/g, "≤"], [/\\(?:geq|ge)(?![A-Za-z])/g, "≥"], [/\\neq(?![A-Za-z])/g, "≠"],
+    [/\\approx(?![A-Za-z])/g, "≈"], [/\\sim(?![A-Za-z])/g, "∼"], [/\\pm(?![A-Za-z])/g, "±"], [/\\times(?![A-Za-z])/g, "×"], [/\\cdot(?![A-Za-z])/g, "·"],
+    [/\\in(?![A-Za-z])/g, "∈"], [/\\notin(?![A-Za-z])/g, "∉"], [/\\subset(?![A-Za-z])/g, "⊂"],
+    [/\\(?:lVert|rVert)(?![A-Za-z])/g, "‖"], [/\\\|/g, "‖"], [/\\(?:ldots|dots)(?![A-Za-z])/g, "…"],
+    [/\\(?:left|right)(?![A-Za-z])/g, ""], [/\\tanh(?![A-Za-z])/g, "tanh"],
+    [/\\qquad/g, "  "], [/\\quad/g, " "], [/\\[,;!]/g, " "], [/\\#/g, "#"], [/\\([{}])/g, "$1"],
+  ];
+  for (const [re, rep] of SYM) out = out.replace(re, rep);
+  out = out.replace(/\^(?:\{([^{}]+)\}|([0-9+\-Tin]))/g, (_, group, char) => toSup((group ?? char).trim()));
+  out = out.replace(/_(?:\{([^{}]+)\}|([0-9+\-aehijknoprstux]))/g, (_, group, char) => toSub((group ?? char).trim()));
+  out = out.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)");
+  out = out.replace(/\{([^{}]+)\}/g, "$1");
+  return out.replace(/\s+/g, " ").trim();
+}
+
+function formatMathText(text) {
+  if (!text || (!text.includes("$") && !text.includes("\\("))) return text;
+  let out = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => texToUnicode(expr));
+  out = out.replace(/\\\(([\s\S]+?)\\\)/g, (_, expr) => texToUnicode(expr));
+  out = out.replace(/\$([^\s$\n](?:[^$\n]*?[^\s$])?)\$/g, (full, expr, offset, src) => {
+    const after = src[offset + full.length] || "";
+    if (/\d/.test(after)) return full;
+    if (/^\d[\d,.]*(?:\b|$)/.test(expr) && !/[\\^_=<>+\-/*{}]/.test(expr)) return full;
+    return texToUnicode(expr);
+  });
+  return out;
+}
 
 function isRenderedHtml(text, contentType = "") {
   return /text\/html/i.test(contentType)
@@ -863,7 +1175,11 @@ async function read(path) { return (await readDocument(path)).text; }
 
 function appendSanitizedChildren(target, source) {
   for (const child of source.childNodes) {
-    if (child.nodeType === 3) { target.appendChild(document.createTextNode(child.nodeValue)); continue; }
+    if (child.nodeType === 3) {
+      const text = child.parentElement?.closest("pre, code") ? child.nodeValue : formatMathText(child.nodeValue);
+      target.appendChild(document.createTextNode(text));
+      continue;
+    }
     if (child.nodeType !== 1) continue;
     const tag = child.tagName.toUpperCase();
     if (STRIP_HTML_TAGS.has(tag) || child.classList?.contains("header-link")) continue;
@@ -910,7 +1226,7 @@ function add(parent, tag, value, cls) {
 }
 function renderInline(parent, tokens) {
   for (const t of tokens) {
-    if (t.type === "text") parent.appendChild(document.createTextNode(t.text));
+    if (t.type === "text") parent.appendChild(document.createTextNode(formatMathText(t.text)));
     else if (t.type === "code") add(parent, "code", t.text);
     else if (t.type === "link") { const a = add(parent, "a"); a.setAttribute("href", t.href); renderInline(a, t.children); }
     else renderInline(add(parent, t.type), t.children);
@@ -950,9 +1266,11 @@ function renderMarkdown(parent, blocks) {
       const id = slugify(b.text);
       if (id) h.id = id;
       renderInline(h, parseInline(b.text));
-    }
-    else if (b.type === "paragraph") renderInline(add(parent, "p"), parseInline(b.text));
-    else if (b.type === "hr") add(parent, "hr", undefined, "md-hr");
+    } else if (b.type === "paragraph") {
+      const trimmed = b.text.trim();
+      if (/^\$\$[\s\S]+\$\$$/.test(trimmed)) renderInline(add(parent, "div", undefined, "math-block"), [{ type: "text", text: trimmed }]);
+      else renderInline(add(parent, "p"), parseInline(b.text));
+    } else if (b.type === "hr") add(parent, "hr", undefined, "md-hr");
     else if (b.type === "blockquote") renderMarkdown(add(parent, "blockquote", undefined, "md-quote"), b.blocks);
     else if (b.type === "table") renderTable(parent, b);
     else if (b.type === "code") { const c = add(add(parent, "pre"), "code", b.text); if (b.lang) c.className = "language-" + b.lang; }
@@ -972,7 +1290,7 @@ function renderQuantities(section, quantities) {
   for (const q of quantities) {
     const row = add(body, "tr");
     add(add(row, "td"), "code", q.key);
-    const pv = q.paper_value == null ? "—" : `${fmtVal(q.paper_value)}${q.unit ? " " + q.unit : ""}`;
+    const pv = fmtVal(q.paper_value) + (q.paper_value != null && q.unit ? " " + q.unit : "");
     add(row, "td", pv);
     add(row, "td", Array.isArray(q.measured) ? q.measured.map(fmtVal).join(", ") : fmtVal(q.measured));
   }
@@ -984,11 +1302,12 @@ function setupLightbox() {
   const title = add(head, "span", "", "lb-title");
   const closeBtn = add(head, "button", "Close", "lb-close");
   closeBtn.type = "button";
-  const img = add(dlg, "img", undefined, "lb-img");
+  let img = null;
   closeBtn.addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", ev => { if (ev.target === dlg) dlg.close(); });
   for (const btn of document.querySelectorAll("[data-zoom]")) {
     btn.addEventListener("click", () => {
+      if (!img) img = add(dlg, "img", undefined, "lb-img");
       img.src = btn.getAttribute("data-zoom");
       img.alt = btn.querySelector("img")?.alt || "";
       title.textContent = btn.getAttribute("data-caption") || "";
@@ -1003,9 +1322,16 @@ window.addEventListener("DOMContentLoaded", async () => {
   const rawLink = document.getElementById("raw-doc-link");
   const docCard = document.getElementById("article-card");
   const docCache = new Map();
+  let latestSelection = 0;
+  const manifest = document.getElementById("manifest-details");
+  const manifestLink = document.querySelector('a[href="#manifest-details"]');
+  manifestLink.addEventListener("click", ev => {
+    if (ev.button === 0 && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey) manifest.open = true;
+  });
 
   async function showDoc(docName, { anchor = "", scroll = false, pushHash = true } = {}) {
-    const target = DOC_FILES.has(docName) ? docName : "README.md";
+    const selection = ++latestSelection;
+    const target = [...DOC_FILES].find(name => name.toLowerCase() === docName.toLowerCase()) || "PAPER_REPORT.md";
     for (const btn of document.querySelectorAll("[data-doc-tab]")) {
       const on = btn.getAttribute("data-doc-tab") === target;
       btn.classList.toggle("active", on);
@@ -1017,12 +1343,14 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
     try {
       if (!docCache.has(target)) docCache.set(target, await readDocument(target));
+      if (selection !== latestSelection) return;
       const doc = docCache.get(target);
       if (isRenderedHtml(doc.text, doc.contentType)) renderSafeHtml(intro, doc.text);
       else { intro.replaceChildren(); renderMarkdown(intro, parseMarkdown(doc.text)); }
     } catch {
+      if (selection !== latestSelection) return;
       intro.replaceChildren();
-      const note = add(intro, "p", "Read the article in ");
+      const note = add(intro, "p", "Read the report in ");
       add(note, "a", target).setAttribute("href", target);
       note.appendChild(document.createTextNode("."));
     }
@@ -1054,17 +1382,18 @@ window.addEventListener("DOMContentLoaded", async () => {
     const m = href.match(/^(README\.md|PAPER_REPORT\.md|NOTES\.md)(?:#([\w-]+))?$/i);
     if (m) {
       ev.preventDefault();
-      const matched = [...DOC_FILES].find(d => d.toLowerCase() === m[1].toLowerCase()) || "README.md";
-      showDoc(matched, { anchor: m[2] || "", scroll: true });
+      showDoc(m[1], { anchor: m[2] || "", scroll: true });
     }
   });
   window.addEventListener("hashchange", () => {
+    if (location.hash === "#manifest-details") manifest.open = true;
     const m = location.hash.match(/^#doc=(README\.md|PAPER_REPORT\.md|NOTES\.md)(?:&sec=([\w-]+))?$/i);
     if (m) showDoc(m[1], { anchor: m[2] || "", scroll: true, pushHash: false });
   });
 
+  if (location.hash === "#manifest-details") manifest.open = true;
   const initMatch = location.hash.match(/^#doc=(README\.md|PAPER_REPORT\.md|NOTES\.md)(?:&sec=([\w-]+))?$/i);
-  await showDoc(initMatch ? initMatch[1] : "README.md", {
+  showDoc(initMatch ? initMatch[1] : "PAPER_REPORT.md", {
     anchor: initMatch?.[2] || "",
     scroll: Boolean(initMatch),
     pushHash: false,
