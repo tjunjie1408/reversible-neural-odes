@@ -7,25 +7,31 @@
 <style>
   :root {
     color-scheme: light;
-    --bg: #ffffff;
-    --fg: #202124;
-    --muted: #5f6368;
-    --surface: #f8fafc;
-    --rail: #f1f3f4;
-    --bd: #e2e8f0;
-    --blue: #1a73e8;
-    --blue-soft: #4285f4;
-    --red: #ea4335;
-    --orange: #fa7b17;
-    --yellow: #fbbc04;
-    --ok-bg: #e6f4ea;
-    --ok-fg: #137333;
-    --warn-bg: #fef7e0;
-    --warn-fg: #b06000;
-    --bad-bg: #fce8e6;
-    --bad-fg: #c5221f;
-    --link: #1a73e8;
-    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+    --bg: #f6f3ec;
+    --card: #fcfaf6;
+    --fg: #1b1f24;
+    --muted: #5c6066;
+    --bd: #e2ddd2;
+    --bd-strong: #cfc8ba;
+    --ink: #131c2e;
+    --ink-soft: #1f2b42;
+    --ink-fg: #f8f5ef;
+    --ink-muted: #b8c1d1;
+    --cobalt: #2563eb;
+    --terracotta: #d9483b;
+    --ochre: #d97706;
+    --gold: #eab308;
+    --sage: #15803d;
+    --ok-bg: #e7f4eb;
+    --ok-fg: #146c32;
+    --warn-bg: #fef3dc;
+    --warn-fg: #9a5200;
+    --bad-bg: #fbe9e7;
+    --bad-fg: #b92d1f;
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Cambria, serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --shadow: 0 2px 6px rgba(19, 28, 46, 0.05), 0 10px 24px rgba(19, 28, 46, 0.04);
   }
   * { box-sizing: border-box; }
   html, body {
@@ -33,246 +39,409 @@
     padding: 0;
     background: var(--bg);
     color: var(--fg);
-    font-family: "Google Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: var(--sans);
     font-size: 14.5px;
-    line-height: 1.62;
+    line-height: 1.6;
   }
-  .g-bar {
+  .accent-bar {
     height: 3px;
     width: 100%;
-    background: linear-gradient(90deg, #4285f4 0 25%, #ea4335 25% 50%, #fa7b17 50% 75%, #fbbc04 75% 100%);
+    background: linear-gradient(90deg, var(--cobalt) 0 25%, var(--terracotta) 25% 50%, var(--ochre) 50% 75%, var(--sage) 75% 100%);
   }
   .page {
-    max-width: 1120px;
+    max-width: 1160px;
     margin: 0 auto;
-    padding: 18px 20px 38px;
+    padding: 20px 22px 44px;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 18px;
   }
-  a { color: var(--link); }
+  a { color: var(--cobalt); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+  /* Dark-Ink Split Editorial Hero */
   .hero {
-    background: linear-gradient(135deg, #ffffff 0%, #f8faff 62%, #fffbf2 100%);
-    border: 1px solid var(--bd);
-    border-radius: 14px;
-    padding: 20px 22px;
-    box-shadow: var(--shadow);
+    background: radial-gradient(circle at 88% 14%, rgba(37, 99, 235, 0.22), transparent 44%),
+                linear-gradient(135deg, var(--ink) 0%, #19253b 100%);
+    color: var(--ink-fg);
+    border-radius: 16px;
+    padding: 24px 26px;
+    box-shadow: 0 12px 32px rgba(19, 28, 46, 0.16);
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+    gap: 24px;
+    align-items: center;
+  }
+  @media (max-width: 880px) {
+    .hero { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  }
+  .hero-copy {
     display: flex;
     flex-direction: column;
-    gap: 11px;
-  }
-  .hero-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    gap: 13px;
   }
   .pill-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
   }
   .pill {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
-    padding: 2px 10px;
+    letter-spacing: 0.03em;
+    padding: 3px 10px;
     border-radius: 999px;
-    border: 1px solid var(--bd);
-    background: #ffffff;
-    color: var(--muted);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--ink-muted);
     white-space: nowrap;
   }
-  .pill-mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  .pill-blue {
-    background: #e8f0fe;
-    border-color: #d2e3fc;
-    color: #174ea6;
-  }
-  .pill-orange {
-    background: #fef3e6;
-    border-color: #fde2c4;
-    color: #b05a00;
-  }
+  .pill-mono { font-family: var(--mono); }
   .pill-verified {
-    background: #e8f0fe;
-    border-color: #aecbfa;
-    color: #174ea6;
+    background: rgba(34, 197, 94, 0.16);
+    border-color: rgba(74, 222, 128, 0.42);
+    color: #bbf7d0;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
+  }
+  .pill-status {
+    background: rgba(245, 158, 11, 0.18);
+    border-color: rgba(251, 191, 36, 0.46);
+    color: #fde68a;
+    font-weight: 700;
+    letter-spacing: 0.04em;
   }
   .hero h1 {
     margin: 0;
-    font-size: 24px;
-    line-height: 1.26;
+    font-family: var(--serif);
+    font-size: 31px;
+    font-weight: 700;
+    line-height: 1.18;
     letter-spacing: -0.015em;
-    color: var(--fg);
+    color: #ffffff;
+  }
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 25px; }
   }
   .hero-sub {
     margin: 0;
-    color: #3c4043;
-    font-size: 14.5px;
-    max-width: 82ch;
+    font-size: 15px;
+    line-height: 1.58;
+    color: #d7dfec;
+    max-width: 54ch;
   }
   .nav-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px;
-    padding-top: 4px;
+    padding-top: 2px;
   }
   .btn-primary {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    background: var(--blue);
-    color: #ffffff;
-    border: 1px solid var(--blue);
+    background: #ffffff;
+    color: var(--ink);
+    border: 1px solid #ffffff;
     border-radius: 999px;
-    padding: 6px 14px;
+    padding: 7px 15px;
     font-size: 12.5px;
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: none;
-    box-shadow: 0 1px 3px rgba(26, 115, 232, 0.25);
-    transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+    transition: transform 140ms ease, background 140ms ease;
   }
   .btn-primary:hover {
-    background: #1557b0;
+    background: #eef4ff;
     transform: translateY(-1px);
-    box-shadow: 0 3px 8px rgba(26, 115, 232, 0.28);
   }
   .nav-chip {
     display: inline-flex;
     align-items: center;
     font-size: 12px;
     font-weight: 600;
-    color: #3c4043;
-    background: var(--rail);
-    border: 1px solid var(--bd);
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 999px;
-    padding: 5px 11px;
+    padding: 5px 12px;
     text-decoration: none;
-    transition: background 150ms ease, border-color 150ms ease, color 150ms ease;
+    transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
   }
   .nav-chip:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.42);
+    color: #ffffff;
+  }
+
+  .hero-plate {
     background: #ffffff;
-    border-color: var(--blue-soft);
-    color: var(--blue);
-  }
-  .kpi-strip {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-  }
-  @media (max-width: 860px) {
-    .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (max-width: 520px) {
-    .kpi-strip { grid-template-columns: minmax(0, 1fr); }
-  }
-  .kpi-card {
-    background: var(--bg);
-    border: 1px solid var(--bd);
-    border-top: 3px solid var(--blue);
-    border-radius: 12px;
-    padding: 12px 14px;
-    box-shadow: var(--shadow);
-    transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
-  }
-  .kpi-card.k-red { border-top-color: var(--red); }
-  .kpi-card.k-orange { border-top-color: var(--orange); }
-  .kpi-card.k-yellow { border-top-color: var(--yellow); }
-  .kpi-card:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-  }
-  .kpi-label {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--muted);
-  }
-  .kpi-value {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 19px;
-    font-weight: 700;
     color: var(--fg);
-    margin: 3px 0 2px;
-    font-variant-numeric: tabular-nums;
-  }
-  .kpi-sub {
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .card {
-    background: var(--bg);
-    border: 1px solid var(--bd);
     border-radius: 12px;
-    padding: 18px 22px;
-    box-shadow: var(--shadow);
+    padding: 10px 12px 11px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
   }
-  .section-head {
+  .plate-head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 12px;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
   }
-  .section-head h2, .article-sec h2 {
+  .plate-tag {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--ink);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .plate-csv {
+    display: flex;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .fig-btn {
+    appearance: none;
+    border: 1px solid var(--bd);
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 5px;
+    cursor: zoom-in;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    transition: border-color 140ms ease;
+  }
+  .fig-btn:hover { border-color: var(--cobalt); }
+  .fig-btn img {
+    max-width: 100%;
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 4px;
+    background: #ffffff;
+  }
+  .plate-cap {
     margin: 0;
-    font-size: 17.5px;
+    font-size: 12px;
+    line-height: 1.42;
+    color: var(--muted);
+  }
+
+  /* 4-Stat Strip */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 860px) {
+    .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .stat-strip { grid-template-columns: minmax(0, 1fr); }
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--bd);
+    border-top: 3px solid var(--cobalt);
+    border-radius: 12px;
+    padding: 13px 15px;
+    box-shadow: var(--shadow);
+  }
+  .stat-card.s-red { border-top-color: var(--terracotta); }
+  .stat-card.s-ochre { border-top-color: var(--ochre); }
+  .stat-card.s-sage { border-top-color: var(--sage); }
+  .stat-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .stat-val {
+    font-family: var(--serif);
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--ink);
+    margin: 5px 0 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Shared Editorial Cards & Proportion Visuals */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--bd);
+    border-radius: 14px;
+    padding: 18px 22px;
+    box-shadow: var(--shadow);
+  }
+  .sec-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .sec-head h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 20px;
     font-weight: 700;
     letter-spacing: -0.01em;
-    color: var(--fg);
-  }
-  .article-sec h2 {
-    margin-bottom: 10px;
-  }
-  .article-sec h3 {
-    margin: 16px 0 8px;
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--fg);
-  }
-  .article-prose p {
-    margin: 0 0 12px;
-    font-size: 15px;
-    line-height: 1.66;
-    color: var(--fg);
-    max-width: 82ch;
-  }
-  .article-prose p:last-child {
-    margin-bottom: 0;
-  }
-  .article-prose ul {
-    margin: 6px 0 12px;
-    padding-left: 20px;
-    max-width: 82ch;
-  }
-  .article-prose li {
-    margin: 5px 0;
-    font-size: 14.5px;
-    line-height: 1.6;
-  }
-  .callout-note {
-    margin: 12px 0;
-    padding: 11px 14px;
-    background: #f8faff;
-    border-left: 3px solid var(--blue);
-    border-radius: 0 8px 8px 0;
-    font-size: 14px;
-    color: #3c4043;
-    max-width: 82ch;
+    color: var(--ink);
   }
   .hint {
     font-size: 12px;
     color: var(--muted);
+  }
+  .bar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 26px;
+  }
+  @media (max-width: 780px) {
+    .bar-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  .bar-group-title {
+    margin: 0 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .bar-row {
+    margin-bottom: 10px;
+  }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    margin-bottom: 4px;
+  }
+  .bar-name { color: var(--fg); font-weight: 600; }
+  .bar-num { font-family: var(--mono); font-size: 12px; color: var(--ink); font-weight: 700; white-space: nowrap; }
+  .track {
+    height: 10px;
+    width: 100%;
+    background: #ebe6db;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--cobalt);
+  }
+  .fill.f-red { background: var(--terracotta); }
+  .fill.f-ochre { background: var(--ochre); }
+  .fill.f-sage { background: var(--sage); }
+  .fill.f-slate { background: #94a3b8; }
+
+  /* Alternating Visual Story Spreads */
+  .spread-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .spread {
+    background: var(--card);
+    border: 1px solid var(--bd);
+    border-radius: 14px;
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.9fr);
+    gap: 22px;
+    align-items: center;
+  }
+  .spread-rev {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.32fr);
+  }
+  @media (max-width: 840px) {
+    .spread, .spread-rev { grid-template-columns: minmax(0, 1fr); }
+    .spread-rev .spread-media { order: -1; }
+  }
+  .spread-media {
+    background: #ffffff;
+    border: 1px solid var(--bd);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .spread-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .spread-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+  }
+  .spread-eyebrow.c-blue { color: var(--cobalt); }
+  .spread-eyebrow.c-ochre { color: var(--ochre); }
+  .spread-copy h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.24;
+    color: var(--ink);
+  }
+  .spread-copy p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #2b3036;
+  }
+  .mini-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-top: 2px;
+  }
+  .mini-pill {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
+    background: #f1ede4;
+    border: 1px solid var(--bd);
+    border-radius: 6px;
+    padding: 3px 8px;
+  }
+
+  /* Compact Bottom Split: Scorecard + Scope & Replay */
+  .bottom-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+    gap: 16px;
+  }
+  @media (max-width: 860px) {
+    .bottom-split { grid-template-columns: minmax(0, 1fr); }
   }
   .val-pill {
     display: inline-block;
@@ -285,197 +454,127 @@
   .val-ok { background: var(--ok-bg); color: var(--ok-fg); }
   .val-warn { background: var(--warn-bg); color: var(--warn-fg); }
   .val-bad { background: var(--bad-bg); color: var(--bad-fg); }
-  .glance-table th {
-    width: 195px;
-    background: #f8faff;
-    color: #3c4043;
-    font-weight: 600;
-  }
-  .table-scroll {
-    overflow-x: auto;
-  }
+  .table-scroll { overflow-x: auto; }
   table {
     border-collapse: collapse;
     width: 100%;
-    margin: 4px 0 0;
     font-size: 13px;
   }
   td, th {
     border: 1px solid var(--bd);
-    padding: 7px 11px;
+    padding: 7px 10px;
     text-align: left;
     vertical-align: top;
     font-variant-numeric: tabular-nums;
   }
   th {
-    background: #f8faff;
-    color: #3c4043;
+    background: #f2ede3;
+    color: var(--ink);
     font-weight: 700;
   }
-  tbody tr:nth-child(even) {
-    background: var(--surface);
+  tbody tr:nth-child(even) { background: #faf7f0; }
+  tbody tr:hover { background: #f3eee4; }
+  .scope-box p {
+    margin: 0 0 11px;
+    font-size: 14px;
+    color: #2b3036;
   }
-  tbody tr:hover {
-    background: #f1f6fe;
-  }
-  .fig-inline {
-    margin: 14px 0 4px;
-    background: var(--surface);
+  code {
+    overflow-wrap: anywhere;
+    background: #efeae0;
     border: 1px solid var(--bd);
-    border-radius: 10px;
-    padding: 12px 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .fig-pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 14px;
-  }
-  @media (max-width: 780px) {
-    .fig-pair { grid-template-columns: minmax(0, 1fr); }
-  }
-  .fig-pair .fig-inline {
-    margin: 0;
-  }
-  .fig-title-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .fig-title-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .fig-num {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 24px;
-    height: 20px;
-    padding: 0 7px;
-    border-radius: 6px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
-    font-weight: 700;
-    color: #ffffff;
-    background: var(--blue);
-  }
-  .fig-num.n-red { background: var(--red); }
-  .fig-num.n-orange { background: var(--orange); }
-  .fig-num.n-yellow { background: var(--yellow); color: #202124; }
-  .fig-name {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: var(--fg);
-  }
-  .fig-csv {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11.5px;
-    color: var(--muted);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .fig-btn {
-    appearance: none;
-    border: 1px solid var(--bd);
-    background: #ffffff;
-    border-radius: 8px;
-    padding: 8px;
-    cursor: zoom-in;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    transition: border-color 150ms ease;
-  }
-  .fig-btn:hover {
-    border-color: var(--blue);
-  }
-  .fig-btn img {
-    max-width: 100%;
-    width: 100%;
-    height: auto;
-    display: block;
+    padding: 1px 5px;
     border-radius: 4px;
-    background: #ffffff;
+    font-family: var(--mono);
+    font-size: 0.88em;
   }
-  figcaption {
-    color: #3c4043;
-    font-size: 12.5px;
+  pre {
+    overflow-x: auto;
+    background: var(--ink);
+    color: #e5ecf6;
+    border-radius: 10px;
+    padding: 11px 13px;
+    margin: 0 0 12px;
+    font-size: 12px;
     line-height: 1.5;
   }
-  .appendix-details {
-    border: 1px solid var(--bd);
-    border-radius: 12px;
-    background: var(--bg);
-    box-shadow: var(--shadow);
-    padding: 14px 20px;
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    color: inherit;
+    overflow-wrap: normal;
   }
-  .appendix-details > summary {
+  .scope-box pre { white-space: pre-wrap; }
+  .scope-box pre code { overflow-wrap: anywhere; }
+  .file-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  /* Collapsed Drawers */
+  details.drawer {
+    background: var(--card);
+    border: 1px solid var(--bd);
+    border-radius: 14px;
+    padding: 14px 20px;
+    box-shadow: var(--shadow);
+  }
+  details.drawer > summary {
     cursor: pointer;
-    font-size: 15.5px;
-    font-weight: 700;
-    color: var(--fg);
     list-style: none;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--ink);
   }
-  .appendix-details > summary::-webkit-details-marker {
-    display: none;
-  }
-  .appendix-details[open] > summary {
-    margin-bottom: 12px;
+  details.drawer > summary::-webkit-details-marker { display: none; }
+  details.drawer[open] > summary {
+    margin-bottom: 14px;
     padding-bottom: 10px;
     border-bottom: 1px solid var(--bd);
   }
   .claim {
     border: 1px solid var(--bd);
-    border-left: 4px solid var(--blue);
+    border-left: 4px solid var(--cobalt);
     background: #ffffff;
     border-radius: 10px;
     padding: 12px 15px;
   }
-  .claim h3 {
-    margin: 0;
-    font-size: 15px;
-    color: var(--fg);
-  }
+  .claim h3 { margin: 0; font-size: 15px; color: var(--fg); }
   .claim-meta {
     color: var(--muted);
     font-size: 12.5px;
     margin: 5px 0 8px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--mono);
   }
-  .claim p {
-    margin: 6px 0 10px;
-  }
+  .claim p { margin: 6px 0 10px; }
+
+  /* Document Reader inside #report-details */
   .article-head {
-    border-bottom: 1px solid var(--bd);
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-  }
-  .article-title-group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: 10px;
+    border-bottom: 1px solid var(--bd);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
   }
   .doc-tabs {
     display: inline-flex;
     flex-wrap: wrap;
     gap: 3px;
     padding: 3px;
-    background: var(--rail);
+    background: #ede8dd;
     border: 1px solid var(--bd);
     border-radius: 999px;
   }
@@ -487,106 +586,54 @@
     font-family: inherit;
     font-size: 12px;
     font-weight: 600;
-    padding: 4px 11px;
+    padding: 4px 12px;
     border-radius: 999px;
     cursor: pointer;
-    transition: background 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    transition: background 140ms ease, color 140ms ease;
   }
-  .doc-tab:hover {
-    background: #ffffff;
-    color: var(--fg);
-  }
-  .doc-tab.active {
-    background: var(--blue);
-    color: #ffffff;
-    box-shadow: 0 1px 3px rgba(26, 115, 232, 0.25);
-  }
+  .doc-tab:hover { background: #ffffff; color: var(--fg); }
+  .doc-tab.active { background: var(--ink); color: #ffffff; }
   .raw-doc-link {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--mono);
     font-size: 11.5px;
     font-weight: 600;
     color: var(--muted);
-    background: var(--surface);
+    background: #ffffff;
     border: 1px solid var(--bd);
     border-radius: 999px;
-    padding: 3px 10px;
+    padding: 4px 11px;
     text-decoration: none;
     white-space: nowrap;
   }
-  .raw-doc-link:hover {
-    border-color: var(--blue);
-    color: var(--blue);
-  }
-  .readme-body h1 {
-    margin: 0 0 8px;
-    font-size: 18px;
-    border-bottom: 1px solid var(--bd);
-    padding-bottom: 6px;
-  }
-  .readme-body h2 {
-    margin: 18px 0 7px;
-    font-size: 15.5px;
-    color: var(--fg);
-  }
-  .readme-body h3 {
-    margin: 14px 0 5px;
-    font-size: 14.5px;
-  }
-  .readme-body p, .readme-body ul, .readme-body ol {
-    margin: 6px 0 11px;
-  }
-  .readme-body li {
-    margin: 3px 0;
-  }
+  .raw-doc-link:hover { border-color: var(--cobalt); color: var(--cobalt); }
+  .readme-body { font-size: 14.5px; line-height: 1.65; }
+  .readme-body h1 { margin: 0 0 8px; font-family: var(--serif); font-size: 19px; border-bottom: 1px solid var(--bd); padding-bottom: 6px; }
+  .readme-body h2 { margin: 18px 0 7px; font-family: var(--serif); font-size: 16px; color: var(--ink); }
+  .readme-body h3 { margin: 14px 0 5px; font-size: 14.5px; }
+  .readme-body p, .readme-body ul, .readme-body ol { margin: 6px 0 11px; }
+  .readme-body li { margin: 3px 0; }
+  .readme-body pre { background: #f3efe6; color: var(--fg); border: 1px solid var(--bd); }
   .math-block {
     margin: 10px 0 14px;
     padding: 10px 14px;
-    background: var(--surface);
+    background: #ffffff;
     border: 1px solid var(--bd);
     border-radius: 8px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--mono);
     font-size: 13px;
     overflow-x: auto;
   }
-  .md-hr {
-    border: 0;
-    border-top: 1px solid var(--bd);
-    margin: 16px 0;
-  }
+  .md-hr { border: 0; border-top: 1px solid var(--bd); margin: 16px 0; }
   .md-quote {
     margin: 8px 0 12px;
     padding: 8px 12px;
-    background: #f8faff;
-    border-left: 3px solid var(--blue);
+    background: #ffffff;
+    border-left: 3px solid var(--cobalt);
     border-radius: 0 8px 8px 0;
     color: #3c4043;
   }
-  .md-quote p:last-child {
-    margin-bottom: 0;
-  }
-  code {
-    overflow-wrap: anywhere;
-    background: var(--rail);
-    border: 1px solid var(--bd);
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.89em;
-  }
-  pre {
-    overflow-x: auto;
-    background: var(--surface);
-    border: 1px solid var(--bd);
-    padding: 10px 12px;
-    border-radius: 8px;
-    margin: 6px 0 12px;
-  }
-  pre code {
-    background: none;
-    border: none;
-    padding: 0;
-    overflow-wrap: normal;
-  }
+  .md-quote p:last-child { margin-bottom: 0; }
+
   dialog.lightbox {
     border: 1px solid var(--bd);
     border-radius: 12px;
@@ -594,11 +641,9 @@
     max-width: min(94%, 1080px);
     max-height: 760px;
     background: #ffffff;
-    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.24);
+    box-shadow: 0 20px 48px rgba(15, 23, 42, 0.28);
   }
-  dialog.lightbox::backdrop {
-    background: rgba(15, 23, 42, 0.52);
-  }
+  dialog.lightbox::backdrop { background: rgba(19, 28, 46, 0.58); }
   .lb-head {
     display: flex;
     align-items: center;
@@ -606,15 +651,11 @@
     gap: 10px;
     margin-bottom: 8px;
   }
-  .lb-title {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: var(--fg);
-  }
+  .lb-title { font-size: 13.5px; font-weight: 700; color: var(--fg); }
   .lb-close {
     appearance: none;
     border: 1px solid var(--bd);
-    background: var(--rail);
+    background: #f1ede4;
     color: var(--fg);
     border-radius: 999px;
     padding: 4px 12px;
@@ -622,10 +663,7 @@
     font-weight: 600;
     cursor: pointer;
   }
-  .lb-close:hover {
-    border-color: var(--blue);
-    color: var(--blue);
-  }
+  .lb-close:hover { border-color: var(--cobalt); color: var(--cobalt); }
   .lb-img {
     display: block;
     max-width: 100%;
@@ -639,276 +677,261 @@
 </style>
 </head>
 <body>
-<div class="g-bar" aria-hidden="true"></div>
+<div class="accent-bar" aria-hidden="true"></div>
 <main class="page">
   <header class="hero">
-    <div class="hero-top">
+    <div class="hero-copy">
       <div class="pill-row">
-        <span class="pill pill-blue">NeurIPS 2026 Reproduction</span>
+        <span class="pill">NeurIPS 2026 Audit</span>
         <span class="pill pill-mono">arXiv:2410.11648</span>
-        <span class="pill pill-orange">Section 3.1 · Table 1</span>
+        <span class="pill pill-verified">VERIFIED · Reduced · NVIDIA L4</span>
       </div>
-      <span class="pill pill-verified">VERIFIED · Reduced Scale · NVIDIA L4</span>
+      <h1>When do reversible Euler adjoints save GPU time and memory?</h1>
+      <p class="hero-sub">Three seeded white-dwarf Euler pairs on NVIDIA L4 reproduced Table 1's timing and state counts, with a separate 60-run oscillator sweep and gradient comparisons under TF32, IEEE FP32, and FP64.</p>
+      <nav class="nav-bar" aria-label="Evidence links">
+        <a class="btn-primary" href="https://huggingface.co/spaces/tjunjie1408/neurips26-explainer-2410.11648" target="_blank" rel="noopener">Interactive Explainer ↗</a>
+        <a class="nav-chip" href="https://huggingface.co/datasets/tjunjie1408/neurips26-repro-2410.11648-reversible-odes" target="_blank" rel="noopener">Dataset ↗</a>
+        <a class="nav-chip" href="https://arxiv.org/html/2410.11648v2#S3.SS1" target="_blank" rel="noopener">arXiv ↗</a>
+        <a class="nav-chip" href="https://github.com/sammccallum/reversible-solvers/tree/344f914399ed4cd4d823d18e0a12d67ba5a75c88" target="_blank" rel="noopener">Code ↗</a>
+        <a class="nav-chip" href="#report-details" data-open="report-details">Full report ↓</a>
+        <a class="nav-chip" href="#manifest-details" data-open="manifest-details">Raw manifest ↓</a>
+      </nav>
     </div>
-    <h1>When do reversible Euler adjoints save time and GPU memory, and how accurate are their gradients?</h1>
-    <p class="hero-sub">On NVIDIA L4, reversible Euler trained the white-dwarf neural ODE 3.181× faster than recursive checkpointing with 44 states. A separate oscillator benchmark found that the advantage in runtime and memory depended on state dimension, saved outputs, and arithmetic precision.</p>
-    <nav class="nav-bar" aria-label="Evidence links">
-      <a class="btn-primary" href="https://huggingface.co/spaces/tjunjie1408/neurips26-explainer-2410.11648" target="_blank" rel="noopener">Interactive Explainer ↗</a>
-      <a class="nav-chip" href="https://huggingface.co/datasets/tjunjie1408/neurips26-repro-2410.11648-reversible-odes" target="_blank" rel="noopener">Open Artifact Dataset ↗</a>
-      <a class="nav-chip" href="https://arxiv.org/html/2410.11648v2#S3.SS1" target="_blank" rel="noopener">arXiv paper ↗</a>
-      <a class="nav-chip" href="https://github.com/sammccallum/reversible-solvers/tree/344f914399ed4cd4d823d18e0a12d67ba5a75c88" target="_blank" rel="noopener">Upstream code ↗</a>
-      <a class="nav-chip" href="#article-card">Full reports ↓</a>
-      <a class="nav-chip" href="#manifest-details">Raw manifest ↓</a>
-      <a class="nav-chip" href="submission.yaml">submission.yaml</a>
-      <a class="nav-chip" href="claims/white_dwarf_euler/results.json">results.json</a>
-    </nav>
+    <figure class="hero-plate">
+      <div class="plate-head">
+        <span class="plate-tag">Fig. 1 · Runtime and stored states</span>
+        <span class="plate-csv"><a href="figures/white_dwarf_runtime_vs_states.csv">Runtime CSV</a></span>
+      </div>
+      <button class="fig-btn" type="button" data-zoom="figures/white_dwarf_runtime_vs_states.png" data-caption="Figure 1. Timed white-dwarf training and stored solver states across three NVIDIA L4 pairs.">
+        <img src="figures/white_dwarf_runtime_vs_states.png" alt="Reversible Euler runs faster across all three seeds and retains two solver states versus 44 checkpoints.">
+      </button>
+      <figcaption class="plate-cap" id="sec-runtime-heading">3.181x mean speedup with 2 vs 44 solver states.</figcaption>
+    </figure>
   </header>
 
-  <section class="kpi-strip" aria-label="Key reproduced metrics">
-    <div class="kpi-card">
-      <div class="kpi-label">White-dwarf paired speedup</div>
-      <div class="kpi-value">3.181 ± 0.034×</div>
-      <div class="kpi-sub">Mean ± sample SD across three seeds</div>
+  <section class="stat-strip" aria-label="Key reproduced metrics">
+    <div class="stat-card">
+      <div class="stat-kicker">Paired training speedup</div>
+      <div class="stat-val">3.181 ± 0.034x</div>
+      <div class="stat-sub">92.96 s vs 295.72 s</div>
     </div>
-    <div class="kpi-card k-red">
-      <div class="kpi-label">White-dwarf stored solver states</div>
-      <div class="kpi-value">2 vs 44</div>
-      <div class="kpi-sub">22× fewer states for reversible Euler</div>
+    <div class="stat-card s-red">
+      <div class="stat-kicker">Stored solver states</div>
+      <div class="stat-val">2 vs 44</div>
+      <div class="stat-sub">22x fewer solver states</div>
     </div>
-    <div class="kpi-card k-orange">
-      <div class="kpi-label">FP64 allocator peak at D = 512</div>
-      <div class="kpi-value">46.066 MiB</div>
-      <div class="kpi-sub">Terminal-only output · 165.048 MiB with 44 checkpoints</div>
+    <div class="stat-card s-ochre">
+      <div class="stat-kicker">FP64 peak VRAM at D = 512</div>
+      <div class="stat-val">46.07 MiB</div>
+      <div class="stat-sub">23.03x lower than full storage</div>
     </div>
-    <div class="kpi-card k-yellow">
-      <div class="kpi-label">Relative gradient error at D = 512</div>
-      <div class="kpi-value">5.20e-4 → 2.05e-7</div>
-      <div class="kpi-sub">Default TF32 to IEEE FP32 matmuls at 8 steps</div>
-    </div>
-  </section>
-
-  <section class="card article-sec article-prose" aria-labelledby="glance-heading">
-    <div class="section-head">
-      <h2 id="glance-heading">At a glance</h2>
-    </div>
-    <div class="table-scroll">
-      <table class="glance-table">
-        <tbody>
-          <tr>
-            <th scope="row">Claim tested</th>
-            <td>Section 3.1 and Table 1 compare white-dwarf training time and stored solver states for reversible Euler and 44-checkpoint recursive Euler.</td>
-          </tr>
-          <tr>
-            <th scope="row">Verdict</th>
-            <td><span class="val-pill val-ok">Verified at reduced scale</span> Both mean runtimes fell within one reported Table 1 standard deviation. The replay matched the 2 and 44 stored-state counts.</td>
-          </tr>
-          <tr>
-            <th scope="row">White-dwarf replay</th>
-            <td>Three paired float64 fits on NVIDIA L4, using seeds 0, 1, and 2. Each fit ran one warm-up update and 1,000 synchronized timed updates.</td>
-          </tr>
-          <tr>
-            <th scope="row">Scaling and precision</th>
-            <td>A separate oscillator sweep covered D = 2, 32, 128, and 512. It comprised 28 training benchmarks and 32 gradient comparisons, followed by 16 IEEE FP32 gradient comparisons.</td>
-          </tr>
-          <tr>
-            <th scope="row">GPU execution</th>
-            <td>Modal recorded 1,225.849412 s for the three fresh white-dwarf pairs and 0.457513 GPU-hours including the pilot.</td>
-          </tr>
-          <tr>
-            <th scope="row">Evidence and replay</th>
-            <td><a href="PAPER_REPORT.md" data-doc="PAPER_REPORT.md">Paper report</a> · <a href="NOTES.md" data-doc="NOTES.md">Audit notes</a> · <a href="#sec-limits-heading">Offline commands</a></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h3>In short</h3>
-    <p>McCallum and Foster's reversible adjoint reconstructs earlier states from two coupled solver states during backpropagation. Recursive checkpointing instead saves selected states and reruns parts of the forward solve.</p>
-    <p>Reversible Euler averaged 92.957 s for 1,000 timed white-dwarf updates, compared with 295.723 s for recursive Euler. The reversible fit retained fewer solver states, yet its measured GPU allocator peak was 4.7% higher.</p>
-    <p>At D = 512 in FP64, reversible Euler used 3.58× less allocator memory than 44 checkpoints when both saved only the final state. Reversible updates took longer. A separate gradient comparison found much smaller short-horizon error when IEEE FP32 matmuls replaced TF32.</p>
-  </section>
-
-  <section class="card article-sec" aria-labelledby="findings-heading">
-    <div class="section-head">
-      <h2 id="findings-heading">Findings in plain words</h2>
-    </div>
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Question</th>
-            <th scope="col">Reference</th>
-            <th scope="col">What we measured</th>
-            <th scope="col">What the result tells us</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">How long did training take?</th>
-            <td>Table 1 reports 1.5 ± 0.3 min for reversible Euler and 5.2 ± 0.7 min with 44 checkpoints.</td>
-            <td>92.957 ± 0.713 s and 295.723 ± 0.985 s, respectively.</td>
-            <td>Reversible Euler was faster in all three pairs. The timed loop excluded the first update and compilation.</td>
-          </tr>
-          <tr>
-            <th scope="row">How many states did each method retain?</th>
-            <td>Two reversible states and 44 recursive checkpoints.</td>
-            <td>Two vs 44 states. Peak JAX GPU allocator usage was 108,032 B vs 103,168 B.</td>
-            <td>Reversible Euler retained 22× fewer solver states in the white-dwarf replay. The GPU allocator measured a slightly larger peak.</td>
-          </tr>
-          <tr>
-            <th scope="row">How close were the final losses?</th>
-            <td>Section 3.1 reports a mean near 9 × 10⁻⁵.</td>
-            <td>Mean final MSE after the last update was 8.645 × 10⁻⁵ vs 8.775 × 10⁻⁵.</td>
-            <td>Both means were within 5 × 10⁻⁶ of the paper's reference. Each solver generated its own target trajectory.</td>
-          </tr>
-          <tr>
-            <th scope="row">Did the speed advantage hold as dimension grew?</th>
-            <td>Separate oscillator comparison against 44 checkpoints, saving only the final state.</td>
-            <td>Reversible FP32 was faster at every tested dimension. In FP64 the speed advantage reversed at D = 32.</td>
-            <td>At D = 512 in FP64, the reversible allocator peak was 3.58× lower, and updates took 8.59 s vs 5.70 s.</td>
-          </tr>
-          <tr>
-            <th scope="row">How much did reconstruction change the gradient?</th>
-            <td>Direct differentiation through the same coupled steps at the same precision.</td>
-            <td>At D = 32 to 512 and 8 steps, relative L₂ error was on the order of 10⁻⁴ under TF32 and about 2 × 10⁻⁷ under IEEE FP32.</td>
-            <td>IEEE FP32 error grew with the horizon. FP64 error stayed at or below 4.09 × 10⁻¹⁵ across the grid.</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="stat-card s-sage">
+      <div class="stat-kicker">Relative gradient error</div>
+      <div class="stat-val">5.20e-4 → 2.05e-7</div>
+      <div class="stat-sub">L4 TF32 to IEEE FP32 at 8 steps</div>
     </div>
   </section>
 
-  <section class="card article-sec article-prose" aria-labelledby="sec-runtime-heading">
-    <h2 id="sec-runtime-heading">Reversible Euler trained faster with fewer stored states</h2>
-    <p>Each white-dwarf fit used a two-dimensional state, step size 0.005, and horizon T = 5. The reversible solver coupled its two states with λ = 0.999.</p>
-    <p>Timed training took 92.957 ± 0.713 s with reversible Euler and 295.723 ± 0.985 s with 44 checkpoints. The first synchronized update, including JIT compilation, took 1.775 ± 0.032 s and 3.156 ± 0.051 s, respectively. Values are means ± sample SD across the three fresh pairs.</p>
-    <p>Both methods saved the full trajectory for the loss, and peak host RSS across the six fits ranged from 1.05 to 1.07 GiB. The JAX allocator peak measures device bytes in use, including buffers beyond the retained solver states.</p>
-
-    <figure class="fig-inline">
-      <div class="fig-title-row">
-        <div class="fig-title-left">
-          <span class="fig-num">01</span>
-          <span class="fig-name">White-dwarf runtime and stored states</span>
+  <section class="card" aria-labelledby="glance-heading">
+    <div class="sec-head">
+      <h2 id="glance-heading">Measured ratios at a glance</h2>
+    </div>
+    <div class="bar-grid">
+      <div>
+        <h3 class="bar-group-title">White-dwarf runtime and states</h3>
+        <div class="bar-row">
+          <div class="bar-meta"><span class="bar-name">Reversible runtime (92.96 vs 295.72 s)</span><span class="bar-num">31.4%</span></div>
+          <div class="track" aria-hidden="true"><div class="fill" style="width: 31.4%"></div></div>
         </div>
-        <div class="fig-csv">
-          <a href="figures/white_dwarf_runtime_vs_states.csv">Runtime CSV</a>
+        <div class="bar-row">
+          <div class="bar-meta"><span class="bar-name">Stored solver states (2 vs 44)</span><span class="bar-num">4.5%</span></div>
+          <div class="track" aria-hidden="true"><div class="fill f-ochre" style="width: 4.5%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span class="bar-name">Peak GPU allocator (108 vs 103 KB)</span><span class="bar-num">4.7% higher</span></div>
+          <div class="track" aria-hidden="true"><div class="fill" style="width: 100%; background: linear-gradient(90deg, #94a3b8 95.5%, var(--terracotta) 95.5%)"></div></div>
         </div>
       </div>
-      <button class="fig-btn" type="button" data-zoom="figures/white_dwarf_runtime_vs_states.png" data-caption="Figure 1. Timed training across three L4 pairs and the two solver state counts.">
-        <img src="figures/white_dwarf_runtime_vs_states.png" alt="Reversible Euler runs faster across all three seeds and retains two states versus 44 checkpoints.">
-      </button>
-      <figcaption><strong>Figure 1.</strong> Paired runtimes exclude the first update. The stored-state panel counts adjoint states and checkpoints.</figcaption>
-    </figure>
-  </section>
-
-  <section class="card article-sec article-prose" aria-labelledby="sec-loss-heading">
-    <h2 id="sec-loss-heading">Both methods reached similar losses on their own targets</h2>
-    <p>Mean final MSE was 8.645 × 10⁻⁵ for reversible Euler and 8.775 × 10⁻⁵ for recursive Euler. Each method generated its own target trajectory. The loss gap therefore combines training and target discretization effects.</p>
-    <p>The upstream logs record the lowest loss before a timed optimizer update. The audit records that minimum and reevaluates the model after the final update. All six pre-update minima match the bundled Euler logs to the eight printed decimal places.</p>
-
-    <figure class="fig-inline">
-      <div class="fig-title-row">
-        <div class="fig-title-left">
-          <span class="fig-num n-red">02</span>
-          <span class="fig-name">Training loss and final MSE</span>
+      <div>
+        <h3 class="bar-group-title">Oscillator scaling at D = 512</h3>
+        <div class="bar-row">
+          <div class="bar-meta"><span class="bar-name">FP64 terminal-save vs full trajectory (46.07 vs 1,061 MiB)</span><span class="bar-num">4.3%</span></div>
+          <div class="track" aria-hidden="true"><div class="fill f-ochre" style="width: 4.3%"></div></div>
         </div>
-        <div class="fig-csv">
-          <a href="figures/white_dwarf_loss_comparison.csv">Loss CSV</a>
+        <div class="bar-row">
+          <div class="bar-meta"><span class="bar-name">FP64 terminal-save vs 44 checkpoints (46.07 vs 165.0 MiB)</span><span class="bar-num">27.9%</span></div>
+          <div class="track" aria-hidden="true"><div class="fill" style="width: 27.9%"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta"><span class="bar-name">IEEE FP32 gradient error reduction vs TF32 (8 steps)</span><span class="bar-num">99.961%</span></div>
+          <div class="track" aria-hidden="true"><div class="fill f-sage" style="width: 99.961%"></div></div>
         </div>
       </div>
-      <button class="fig-btn" type="button" data-zoom="figures/white_dwarf_loss_comparison.png" data-caption="Figure 2. White-dwarf loss by update count, with best pre-update and final post-update MSE.">
-        <img src="figures/white_dwarf_loss_comparison.png" alt="White-dwarf loss curves and endpoint MSE for both Euler methods across seeds 0, 1, and 2." loading="lazy">
-      </button>
-      <figcaption><strong>Figure 2.</strong> The learning curves use recorded pre-update MSE. The endpoints distinguish the smallest timed pre-update loss from the loss after the final update.</figcaption>
-    </figure>
+    </div>
   </section>
 
-  <section class="card article-sec article-prose" aria-labelledby="sec-scaling-heading">
-    <h2 id="sec-scaling-heading">Saved outputs and precision shift the memory and runtime trade-off</h2>
-    <p>The 60-run oscillator sweep covered dimensions up to D = 512 using one run per setting with seed 0. The 28 training benchmarks used batch size 256, 1,000 solver steps, and 50 timed optimizer updates after warm-up.</p>
-    <p>At D = 512 in FP64 with terminal-only output, reversible Euler used 46.066 MiB at the JAX allocator peak. The 44-checkpoint and 1,000-checkpoint baselines used 165.048 and 1,061.048 MiB, respectively. Saving every output step instead raised the peak to 4,056.12 MiB for reversible Euler and 3,100.11 MiB with 44 checkpoints.</p>
-    <p>With terminal-only output in float32, the reversible speedup over 44 checkpoints narrowed from 2.34× at D = 2 to 1.37× at D = 512. In FP64 it was 1.02× at D = 2 and 0.93× at D = 32. At D = 512 the reversible update took 8.59 s compared with 5.70 s for 44 checkpoints. Full checkpoint storage gave the fastest terminal-only updates at every tested dimension in both precisions.</p>
-
-    <figure class="fig-inline">
-      <div class="fig-title-row">
-        <div class="fig-title-left">
-          <span class="fig-num n-orange">03</span>
-          <span class="fig-name">Oscillator scaling through D = 512</span>
+  <div class="spread-stack">
+    <section class="spread" aria-labelledby="sec-loss-heading">
+      <div class="spread-media">
+        <div class="plate-head">
+          <span class="plate-tag">Fig. 2 · White-dwarf loss</span>
+          <span class="plate-csv"><a href="figures/white_dwarf_loss_comparison.csv">Loss CSV</a></span>
         </div>
-        <div class="fig-csv">
-          <a href="figures/reversible_scaling_vram_runtime.csv">Scaling CSV</a>
+        <button class="fig-btn" type="button" data-zoom="figures/white_dwarf_loss_comparison.png" data-caption="Figure 2. White-dwarf loss curves with best pre-update and final post-update MSE.">
+          <img src="figures/white_dwarf_loss_comparison.png" alt="White-dwarf loss curves and endpoint MSE for both Euler methods across seeds 0, 1, and 2." loading="lazy">
+        </button>
+      </div>
+      <div class="spread-copy">
+        <span class="spread-eyebrow">01 · Convergence</span>
+        <h2 id="sec-loss-heading">Both methods reached similar final losses</h2>
+        <p>After 1,000 timed updates, mean final MSE was 8.65e-5 for reversible Euler and 8.78e-5 for recursive Euler. Each used its own source-generated target trajectory.</p>
+        <div class="mini-pills">
+          <span class="mini-pill">3 paired seeds</span>
+          <span class="mini-pill">Post-update MSE</span>
         </div>
       </div>
-      <button class="fig-btn" type="button" data-zoom="figures/reversible_scaling_vram_runtime.png" data-caption="Figure 3. JAX GPU allocator peaks and per-update times by state dimension, precision, and output mode.">
-        <img src="figures/reversible_scaling_vram_runtime.png" alt="NVIDIA L4 allocator peaks and update times for reversible Euler, 44 checkpoints, and full checkpoint storage." loading="lazy">
-      </button>
-      <figcaption><strong>Figure 3.</strong> With terminal-only output at D = 512 in FP64, full checkpoint storage reached 23.03× the reversible allocator peak. When both solvers saved every step, 44 checkpoints had the smaller allocator peak.</figcaption>
-    </figure>
-  </section>
+    </section>
 
-  <section class="card article-sec article-prose" aria-labelledby="sec-precision-heading">
-    <h2 id="sec-precision-heading">TF32 raised short-horizon gradient error</h2>
-    <p>The precision audit compared reconstructed gradients with direct differentiation through the same coupled Euler steps at the same precision. All 48 comparisons returned finite gradients across 8, 100, 500, and 1,000 steps.</p>
-    <p>At D = 32 to 512 after eight steps, the default TF32 matmul path gave relative L₂ error of 3.01 × 10⁻⁴ to 5.20 × 10⁻⁴. Requesting IEEE FP32 matmuls reduced the range to 1.96 × 10⁻⁷ to 2.05 × 10⁻⁷. The precision-controlled rerun supports TF32 as the source of the larger short-horizon error.</p>
-    <p>After 1,000 steps in those same dimensions, IEEE FP32 error reached 9.73 × 10⁻⁶ to 1.73 × 10⁻⁵. FP64 error ranged from 2.19 × 10⁻¹⁶ to 4.09 × 10⁻¹⁵ across all tested dimensions and horizons.</p>
-
-    <figure class="fig-inline">
-      <div class="fig-title-row">
-        <div class="fig-title-left">
-          <span class="fig-num n-yellow">04</span>
-          <span class="fig-name">Gradient drift by precision and horizon</span>
-        </div>
-        <div class="fig-csv">
-          <a href="figures/reversible_precision_gradient_drift.csv">Precision CSV</a>
+    <section class="spread spread-rev" aria-labelledby="sec-scaling-heading">
+      <div class="spread-copy">
+        <span class="spread-eyebrow c-blue">02 · Memory scaling</span>
+        <h2 id="sec-scaling-heading">Saving only the final state cuts peak VRAM</h2>
+        <p>At D = 512 in FP64, with terminal-only output, the reversible allocator peak was 23.03x lower than full storage and 3.58x lower than 44 checkpoints. It ran at 0.66x the 44-checkpoint update rate.</p>
+        <div class="mini-pills">
+          <span class="mini-pill">8.59 vs 5.70 s/update</span>
+          <span class="mini-pill">All-step output reverses savings</span>
         </div>
       </div>
-      <button class="fig-btn" type="button" data-zoom="figures/reversible_precision_gradient_drift.png" data-caption="Figure 4. Relative gradient error for default TF32, IEEE FP32, and FP64 on NVIDIA L4.">
-        <img src="figures/reversible_precision_gradient_drift.png" alt="Relative gradient error versus solver steps for three precision modes, grouped by state dimension." loading="lazy">
-      </button>
-      <figcaption><strong>Figure 4.</strong> The 16 added IEEE FP32 comparisons use JAX's highest matmul precision. Each precision path uses its own directly differentiated reference.</figcaption>
-    </figure>
-  </section>
+      <div class="spread-media">
+        <div class="plate-head">
+          <span class="plate-tag">Fig. 3 · VRAM and update time</span>
+          <span class="plate-csv"><a href="figures/reversible_scaling_vram_runtime.csv">Scaling CSV</a></span>
+        </div>
+        <button class="fig-btn" type="button" data-zoom="figures/reversible_scaling_vram_runtime.png" data-caption="Figure 3. JAX GPU allocator peaks and per-update times by state dimension, precision, and output mode.">
+          <img src="figures/reversible_scaling_vram_runtime.png" alt="NVIDIA L4 allocator peaks and update times for reversible Euler, 44 checkpoints, and full checkpoint storage." loading="lazy">
+        </button>
+      </div>
+    </section>
 
-  <section class="card article-sec article-prose" aria-labelledby="sec-limits-heading">
-    <h2 id="sec-limits-heading">Limits, scope, and offline reproduction</h2>
-    <p>The reduced-scale verdict covers runtime and stored solver states for the white-dwarf Euler pair on L4. Other checkpoint counts and solvers in Table 1 remain outside this replay. The oscillator measurements use a separate task and one seed per setting.</p>
-    <p>The pinned experiment repository has no license file. Fetch its source at setup time with <code>data/fetch.sh</code> and keep the fetched checkout local.</p>
-    <h3>Set up with network access</h3>
-    <p>Use Bash, Git, and Python 3.12 from the repository root in an active virtual environment. Use the CUDA install on Linux with a supported NVIDIA driver for GPU timing.</p>
-    <pre><code class="language-bash">python -m pip install -r env/requirements.txt pytest
-# On Linux/NVIDIA, use this install command for CUDA instead.
-# python -m pip install -r env/requirements.txt 'jax[cuda12]==0.4.38' pytest
-bash data/fetch.sh</code></pre>
-    <h3>Run offline</h3>
-    <pre><code class="language-bash">python -m pytest -q tests
-JAX_PLATFORMS=cpu bash claims/white_dwarf_euler/run.sh --audit-only
-set -o pipefail
-mkdir -p outputs &amp;&amp; bash claims/white_dwarf_euler/run.sh --memory 2&gt;&amp;1 | tee outputs/paired.log</code></pre>
-    <p>Set <code>JAX_PLATFORMS=cuda</code> to require a GPU for the paired fit. With Matplotlib installed during setup, run <code>python plot_reversible_scaling.py</code> offline to rebuild both oscillator figures from their CSVs. <a href="README.md" data-doc="README.md">Repository README</a></p>
-  </section>
+    <section class="spread" aria-labelledby="sec-precision-heading">
+      <div class="spread-media">
+        <div class="plate-head">
+          <span class="plate-tag">Fig. 4 · Gradient drift</span>
+          <span class="plate-csv"><a href="figures/reversible_precision_gradient_drift.csv">Precision CSV</a></span>
+        </div>
+        <button class="fig-btn" type="button" data-zoom="figures/reversible_precision_gradient_drift.png" data-caption="Figure 4. Relative gradient error for default TF32, IEEE FP32, and FP64 on NVIDIA L4.">
+          <img src="figures/reversible_precision_gradient_drift.png" alt="Relative gradient error versus solver steps for three precision modes, grouped by state dimension." loading="lazy">
+        </button>
+      </div>
+      <div class="spread-copy">
+        <span class="spread-eyebrow c-ochre">03 · Precision audit</span>
+        <h2 id="sec-precision-heading">TF32 rounding raises gradient error</h2>
+        <p>At D = 512 and 8 steps, switching L4 matmuls from default TF32 to IEEE FP32 cut relative error from 5.20e-4 to 2.05e-7. FP64 stayed at or below 4.1e-15 through 1,000 steps (λ = 0.999).</p>
+        <div class="mini-pills">
+          <span class="mini-pill">Direct autodiff reference</span>
+          <span class="mini-pill">48 finite comparisons</span>
+        </div>
+      </div>
+    </section>
+  </div>
 
-  <details id="manifest-details" class="appendix-details">
+  <div class="bottom-split">
+    <section class="card" aria-labelledby="findings-heading">
+      <div class="sec-head">
+        <h2 id="findings-heading">Verdict scorecard</h2>
+        <span class="hint">Table 1 and separate audits</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Check</th>
+              <th scope="col">Reference</th>
+              <th scope="col">Measured</th>
+              <th scope="col">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Euler timed training</th>
+              <td>90 ± 18 s / 312 ± 42 s</td>
+              <td>92.96 ± 0.71 s / 295.72 ± 0.99 s</td>
+              <td><span class="val-pill val-ok">Within 1 paper SD</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Stored solver states</th>
+              <td>2 vs 44</td>
+              <td>2 vs 44</td>
+              <td><span class="val-pill val-ok">Exact match</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Final white-dwarf MSE</th>
+              <td>About 9e-5</td>
+              <td>Both within 5e-6</td>
+              <td><span class="val-pill val-ok">Similar losses</span></td>
+            </tr>
+            <tr>
+              <th scope="row">FP64 terminal output</th>
+              <td>44 checkpoints</td>
+              <td>3.58x lower peak VRAM</td>
+              <td><span class="val-pill val-warn">Slower updates</span></td>
+            </tr>
+            <tr>
+              <th scope="row">Gradient drift</th>
+              <td>Direct autodiff</td>
+              <td>FP64 ≤ 4.1e-15</td>
+              <td><span class="val-pill val-ok">Finite throughout</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card scope-box" aria-labelledby="sec-limits-heading">
+      <div class="sec-head">
+        <h2 id="sec-limits-heading">Scope &amp; offline replay</h2>
+        <span class="hint">Reduced scale</span>
+      </div>
+      <p>The verdict covers white-dwarf Euler timing and state counts on NVIDIA L4. The oscillator sweep used one seed per setting. The pinned upstream has no license file, so fetch it during setup and keep it local. The offline CPU command checks gradients.</p>
+      <pre><code class="language-bash">python -m pip install \
+  -r env/requirements.txt
+bash data/fetch.sh
+
+JAX_PLATFORMS=cpu bash \
+  claims/white_dwarf_euler/run.sh \
+  --audit-only</code></pre>
+      <div class="file-links">
+        <a href="submission.yaml">submission.yaml</a>
+        <a href="claims/white_dwarf_euler/results.json">results.json</a>
+      </div>
+    </section>
+  </div>
+
+  <details id="manifest-details" class="drawer">
     <summary>
-      <span>Appendix A · Claim manifest and measured quantities</span>
-      <span class="hint">Loaded live from submission.yaml and results.json</span>
+      <span>Claim manifest &amp; measured quantities</span>
+      <span class="hint">submission.yaml and results.json</span>
     </summary>
     <div id="claims" aria-live="polite"></div>
   </details>
 
-  <section class="card" id="article-card" aria-labelledby="logbook-heading">
-    <div class="section-head article-head">
-      <div class="article-title-group">
-        <h2 id="logbook-heading">Appendix B · Full reports and audit notes</h2>
+  <details id="report-details" class="drawer">
+    <summary>
+      <span>Full reports &amp; audit notes</span>
+      <span class="hint">Paper report, notes, and README</span>
+    </summary>
+    <section id="article-card" aria-label="Full document reader">
+      <div class="article-head">
         <div class="doc-tabs" role="tablist" aria-label="Reproduction documents">
           <button class="doc-tab active" type="button" role="tab" aria-selected="true" data-doc-tab="PAPER_REPORT.md">Paper report</button>
           <button class="doc-tab" type="button" role="tab" aria-selected="false" data-doc-tab="NOTES.md">Audit notes</button>
           <button class="doc-tab" type="button" role="tab" aria-selected="false" data-doc-tab="README.md">Repository README</button>
         </div>
+        <a class="raw-doc-link" id="raw-doc-link" href="PAPER_REPORT.md" target="_blank" rel="noopener">Raw PAPER_REPORT.md ↗</a>
       </div>
-      <a class="raw-doc-link" id="raw-doc-link" href="PAPER_REPORT.md" target="_blank" rel="noopener">Raw PAPER_REPORT.md ↗</a>
-    </div>
-    <div id="readme" class="readme-body">Loading report…</div>
-  </section>
+      <div id="readme" class="readme-body">Loading report…</div>
+    </section>
+  </details>
 </main>
 <script>
 const LIST_ITEM = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
@@ -1320,16 +1343,16 @@ window.addEventListener("DOMContentLoaded", async () => {
   setupLightbox();
   const intro = document.getElementById("readme");
   const rawLink = document.getElementById("raw-doc-link");
-  const docCard = document.getElementById("article-card");
+  const reportDetails = document.getElementById("report-details");
   const docCache = new Map();
   let latestSelection = 0;
-  const manifest = document.getElementById("manifest-details");
-  const manifestLink = document.querySelector('a[href="#manifest-details"]');
-  manifestLink.addEventListener("click", ev => {
-    if (ev.button === 0 && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey && !ev.altKey) manifest.open = true;
-  });
+  function openHashDrawer() {
+    const drawer = location.hash === "#article-card" ? reportDetails : document.getElementById(location.hash.slice(1));
+    if (drawer?.matches("details.drawer")) drawer.open = true;
+  }
 
   async function showDoc(docName, { anchor = "", scroll = false, pushHash = true } = {}) {
+    if (scroll) reportDetails.open = true;
     const selection = ++latestSelection;
     const target = [...DOC_FILES].find(name => name.toLowerCase() === docName.toLowerCase()) || "PAPER_REPORT.md";
     for (const btn of document.querySelectorAll("[data-doc-tab]")) {
@@ -1360,18 +1383,21 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
     if (scroll) {
       const secEl = anchor ? document.getElementById(anchor) : null;
-      (secEl || docCard)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      (secEl || reportDetails).scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }
 
   for (const btn of document.querySelectorAll("[data-doc-tab]")) {
     btn.addEventListener("click", () => showDoc(btn.getAttribute("data-doc-tab"), { scroll: false }));
   }
-  for (const chip of document.querySelectorAll("[data-doc]")) {
-    chip.addEventListener("click", ev => {
+  for (const opener of document.querySelectorAll("[data-open]")) {
+    opener.addEventListener("click", ev => {
       if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      const drawer = document.getElementById(opener.getAttribute("data-open"));
+      if (!drawer) return;
       ev.preventDefault();
-      showDoc(chip.getAttribute("data-doc"), { scroll: true });
+      drawer.open = true;
+      drawer.scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
   intro.addEventListener("click", ev => {
@@ -1386,12 +1412,12 @@ window.addEventListener("DOMContentLoaded", async () => {
     }
   });
   window.addEventListener("hashchange", () => {
-    if (location.hash === "#manifest-details") manifest.open = true;
+    openHashDrawer();
     const m = location.hash.match(/^#doc=(README\.md|PAPER_REPORT\.md|NOTES\.md)(?:&sec=([\w-]+))?$/i);
     if (m) showDoc(m[1], { anchor: m[2] || "", scroll: true, pushHash: false });
   });
 
-  if (location.hash === "#manifest-details") manifest.open = true;
+  openHashDrawer();
   const initMatch = location.hash.match(/^#doc=(README\.md|PAPER_REPORT\.md|NOTES\.md)(?:&sec=([\w-]+))?$/i);
   showDoc(initMatch ? initMatch[1] : "PAPER_REPORT.md", {
     anchor: initMatch?.[2] || "",
