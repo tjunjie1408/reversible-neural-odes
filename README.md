@@ -25,6 +25,14 @@ Reversible Euler averaged **92.96 ± 0.71 s** per timed fit with two stored stat
 
 Mean post-update MSE was 8.65 × 10⁻⁵ for reversible Euler and 8.78 × 10⁻⁵ for recursive Euler. Each method used its own source-generated target trajectory. Process RSS peaks were 1.05–1.07 GiB across the six fits. The 22× ratio measures stored solver states (44 vs two). The peak JAX GPU allocator count was 4.7% higher for reversible Euler (108,032 B vs 103,168 B).
 
+| Metric (3 seeds `0, 1, 2`, float64, NVIDIA L4) | Paper (Table 1 / Sec. 3.1) | Reproduced (mean ± sample SD) |
+|---|---:|---:|
+| Reversible Euler timed training (`1,000` updates) | 90 s | 92.96 ± 0.71 s |
+| Recursive Euler (44 checkpoints) timed training | 312 s | 295.72 ± 0.99 s |
+| Paired speedup (recursive / reversible) | ≥ 2.5× | 3.18 ± 0.03× |
+| Stored solver states (reversible vs recursive) | 2 vs 44 | 2 vs 44 |
+| Post-update MSE (reversible / recursive) | ~9.0 × 10⁻⁵ | 8.65 × 10⁻⁵ / 8.78 × 10⁻⁵ |
+
 - [Runtime and stored states](figures/white_dwarf_runtime_vs_states.png) · [CSV](figures/white_dwarf_runtime_vs_states.csv)
 - [Convergence and endpoint MSE](figures/white_dwarf_loss_comparison.png) · [CSV](figures/white_dwarf_loss_comparison.csv)
 - [Results and audit metrics](claims/white_dwarf_euler/results.json) · [Completed run logs](claims/white_dwarf_euler/logs/)
